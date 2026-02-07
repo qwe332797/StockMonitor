@@ -23,6 +23,17 @@ flet run mobile_flet/main.py
 flet run --web mobile_flet/main.py
 ```
 
+## CI 构建 APK（GitHub Actions）
+- 工作流在仓库根目录运行，但 APK 构建命令在 `mobile_flet/` 目录执行。
+- 入口模块使用 `main.py`（`--module-name main.py`）。
+- 如需本地模拟 CI 构建，可执行：
+
+```powershell
+pip install -r mobile_flet/requirements.txt
+cd mobile_flet
+flet build apk --module-name main.py --project stockmonitor --product StockMonitor --yes
+```
+
 ## 功能范围（移动端适配）
 - 自选：分组筛选、添加、移动分组、删除、详情
 - 持仓：概览 + 持仓卡片
