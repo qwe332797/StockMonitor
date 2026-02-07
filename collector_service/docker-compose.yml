@@ -1,0 +1,15 @@
+version: '3.8'
+services:
+  collector:
+    build: .
+    container_name: stock-collector
+    restart: always
+    environment:
+      - USE_MYSQL=true
+      - MYSQL_HOST=111.228.42.165
+      - MYSQL_PORT=33089
+      - MYSQL_USER=root
+      - MYSQL_PASSWORD=Aa332797..
+      - MYSQL_DATABASE=stock_monitor
+    volumes:
+      - ./logs:/app/logs

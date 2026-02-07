@@ -1,0 +1,724 @@
+<!doctype html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{% block title %}个人股票量化监控系统{% endblock %}</title>
+  <style>
+    :root {
+      --bg0: #0b1020;
+      --bg1: #0f172a;
+      --paper: #f6f7fb;
+      --card: #ffffff;
+      --ink: #0b1220;
+      --muted: #64748b;
+      --line: rgba(15, 23, 42, 0.12);
+      --accent: #2563eb;
+      --accent-2: #f59e0b;
+      --up: #dc2626;
+      /* A股惯例：涨红 */
+      --down: #16a34a;
+      /* A股惯例：跌绿 */
+      --flat: #111827;
+      --shadow: 0 18px 50px rgba(2, 6, 23, 0.10);
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(900px 380px at 18% -10%, rgba(37, 99, 235, 0.16), rgba(37, 99, 235, 0)),
+        radial-gradient(900px 380px at 92% -15%, rgba(245, 158, 11, 0.18), rgba(245, 158, 11, 0)),
+        linear-gradient(180deg, #eef2ff, var(--paper));
+    }
+
+    header {
+      background:
+        radial-gradient(1200px 420px at 12% -30%, rgba(37, 99, 235, 0.55), rgba(37, 99, 235, 0)),
+        radial-gradient(900px 380px at 85% -20%, rgba(245, 158, 11, 0.45), rgba(245, 158, 11, 0)),
+        linear-gradient(180deg, var(--bg1), var(--bg0));
+      color: #fff;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      position: relative;
+    }
+
+    .topbar {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 12px 18px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .brand .title {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      opacity: 0.95;
+    }
+
+    /* Level 1 Navigation (Tabs) */
+    .nav-l1 {
+      display: flex;
+      gap: 2px;
+    }
+
+    .nav-l1 a {
+      color: rgba(255, 255, 255, 0.7);
+      text-decoration: none;
+      font-size: 14px;
+      padding: 8px 16px;
+      border-radius: 8px 8px 0 0;
+      border-bottom: 2px solid transparent;
+      transition: all 120ms ease;
+      font-weight: 500;
+    }
+
+    .nav-l1 a:hover {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .nav-l1 a.active {
+      color: #fff;
+      border-bottom-color: var(--accent-2);
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    /* Level 2 Navigation (Sub-menu) */
+    .sub-bar {
+      background: rgba(0, 0, 0, 0.2);
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+      padding: 8px 0;
+    }
+
+    .sub-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 18px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .nav-l2 {
+      display: flex;
+      gap: 8px;
+    }
+
+    .nav-l2 a {
+      color: rgba(226, 232, 240, 0.85);
+      text-decoration: none;
+      font-size: 13px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      transition: all 120ms ease;
+    }
+
+    .nav-l2 a:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+    }
+
+    .nav-l2 a.active {
+      background: rgba(255, 255, 255, 0.15);
+      border-color: rgba(255, 255, 255, 0.2);
+      color: #fff;
+      font-weight: 500;
+    }
+
+    .status {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: rgba(226, 232, 240, 0.92);
+      padding-bottom: 8px;
+      /* Align with L1 tabs visual baseline */
+    }
+
+    .badge {
+      padding: 7px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.06);
+      white-space: nowrap;
+    }
+
+    .badge.warn {
+      border-color: rgba(245, 158, 11, 0.35);
+      background: rgba(245, 158, 11, 0.14);
+    }
+
+    .badge.danger {
+      border-color: rgba(239, 68, 68, 0.35);
+      background: rgba(239, 68, 68, 0.14);
+    }
+
+    .badge.ok {
+      border-color: rgba(34, 197, 94, 0.35);
+      background: rgba(34, 197, 94, 0.14);
+    }
+
+    .btn {
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+      cursor: pointer;
+      transition: transform 120ms ease, background 120ms ease, border-color 120ms ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      background: rgba(255, 255, 255, 0.09);
+      border-color: rgba(255, 255, 255, 0.24);
+    }
+
+    .btn.primary {
+      border: none;
+      background: linear-gradient(135deg, var(--accent), #1d4ed8);
+    }
+
+    .btn.primary:hover {
+      background: linear-gradient(135deg, #1d4ed8, var(--accent));
+    }
+
+    /* 页面内部按钮（浅底） */
+    .act {
+      padding: 9px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(15, 23, 42, 0.14);
+      background: #fff;
+      color: rgba(15, 23, 42, 0.92);
+      cursor: pointer;
+      transition: transform 120ms ease, box-shadow 120ms ease, border-color 120ms ease;
+    }
+
+    .act:hover {
+      transform: translateY(-1px);
+      border-color: rgba(15, 23, 42, 0.22);
+      box-shadow: 0 10px 24px rgba(2, 6, 23, 0.10);
+    }
+
+    .act.primary {
+      border: none;
+      color: #fff;
+      background: linear-gradient(135deg, var(--accent), #1d4ed8);
+    }
+
+    .act.primary:hover {
+      box-shadow: 0 14px 30px rgba(29, 78, 216, 0.24);
+    }
+
+    .act.danger {
+      border: none;
+      color: #fff;
+      background: linear-gradient(135deg, #ef4444, #b91c1c);
+    }
+
+    .act.ghost {
+      background: rgba(15, 23, 42, 0.03);
+    }
+
+    .act.sm {
+      padding: 7px 10px;
+      border-radius: 10px;
+      font-size: 12px;
+    }
+
+    main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 18px;
+      animation: rise 260ms ease both;
+    }
+
+    @keyframes rise {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      main {
+        animation: none;
+      }
+    }
+
+    .grid {
+      display: grid;
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(15, 23, 42, 0.06);
+    }
+
+    .card .head {
+      padding: 14px 14px 8px;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .card .head .h {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+
+    .card .head .sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .card .body {
+      padding: 0 14px 14px;
+    }
+
+    .row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    input,
+    select {
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(15, 23, 42, 0.16);
+      background: #fff;
+      color: var(--ink);
+      outline: none;
+      min-width: 220px;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: rgba(37, 99, 235, 0.55);
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+    }
+
+    .table-wrap {
+      overflow: auto;
+      border-radius: 12px;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      background: #fff;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 920px;
+    }
+
+    th,
+    td {
+      padding: 10px 10px;
+      border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+      text-align: left;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    th {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      background: linear-gradient(180deg, #f8fafc, #ffffff);
+      color: rgba(15, 23, 42, 0.82);
+      font-weight: 700;
+    }
+
+    tbody tr:hover td {
+      background: rgba(2, 6, 23, 0.02);
+    }
+
+    .num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .chg {
+      font-size: 16px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .chg-up {
+      color: var(--up);
+    }
+
+    .chg-down {
+      color: var(--down);
+    }
+
+    .chg-flat {
+      color: var(--flat);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(15, 23, 42, 0.10);
+      background: rgba(15, 23, 42, 0.03);
+      font-size: 12px;
+      color: rgba(15, 23, 42, 0.82);
+      margin: 3px 6px 3px 0;
+      white-space: nowrap;
+    }
+
+    .lamp {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(100, 116, 139, 0.65);
+      box-shadow: 0 0 0 3px rgba(100, 116, 139, 0.12);
+      vertical-align: middle;
+    }
+
+    .lamp.ok {
+      background: var(--down);
+      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.18);
+    }
+
+    .lamp.bad {
+      background: var(--up);
+      box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.18);
+    }
+
+    .pill.buy {
+      border-color: rgba(37, 99, 235, 0.18);
+      background: rgba(37, 99, 235, 0.08);
+    }
+
+    .pill.sell {
+      border-color: rgba(239, 68, 68, 0.18);
+      background: rgba(239, 68, 68, 0.08);
+    }
+
+    /* 网格交易提醒样式 */
+    .alert-buy {
+      background-color: rgba(22, 163, 74, 0.08) !important;
+      border-left: 4px solid var(--down);
+    }
+
+    .alert-sell {
+      background-color: rgba(220, 38, 38, 0.08) !important;
+      border-left: 4px solid var(--up);
+    }
+
+    /* 弹窗（详情/AI报告） */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.55);
+      z-index: 9999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal {
+      width: min(820px, 100%);
+      max-height: 85vh;
+      display: flex;
+      flex-direction: column;
+      background: var(--card);
+      border-radius: 16px;
+      box-shadow: 0 30px 80px rgba(2, 6, 23, 0.35);
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .modal-head {
+      padding: 12px 14px;
+      background: linear-gradient(180deg, var(--bg1), var(--bg0));
+      color: #fff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .modal-title {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .modal-body {
+      padding: 14px;
+      overflow: auto;
+      display: grid;
+      gap: 12px;
+    }
+
+    .section {
+      border-radius: 12px;
+      border: 1px solid rgba(15, 23, 42, 0.10);
+      overflow: hidden;
+      background: #fff;
+    }
+
+    .section-head {
+      padding: 10px 12px;
+      background: #f8fafc;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .section-title {
+      font-weight: 800;
+      font-size: 13px;
+    }
+
+    .meta {
+      color: var(--muted);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .section-body {
+      padding: 12px;
+    }
+
+    .md h1 {
+      font-size: 18px;
+      margin: 12px 0 8px;
+    }
+
+    .md h2 {
+      font-size: 16px;
+      margin: 10px 0 8px;
+    }
+
+    .md h3 {
+      font-size: 15px;
+      margin: 8px 0 6px;
+    }
+
+    .md p {
+      margin: 8px 0;
+      line-height: 1.6;
+    }
+
+    .md ul {
+      margin: 8px 0 8px 18px;
+      padding: 0;
+    }
+
+    .md blockquote {
+      margin: 10px 0;
+      padding: 10px 12px;
+      background: rgba(15, 23, 42, 0.03);
+      border-left: 4px solid rgba(37, 99, 235, 0.55);
+    }
+
+    .md hr {
+      border: 0;
+      border-top: 1px solid rgba(15, 23, 42, 0.10);
+      margin: 12px 0;
+    }
+
+    .md table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 10px 0;
+      min-width: auto;
+    }
+
+    .md th,
+    .md td {
+      border: 1px solid rgba(15, 23, 42, 0.10);
+      padding: 7px 9px;
+      font-size: 13px;
+    }
+
+    .md th {
+      background: #f8fafc;
+    }
+
+    .md img {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 10px 0;
+      border-radius: 10px;
+    }
+
+    pre {
+      margin: 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 720px) {
+
+      input,
+      select {
+        min-width: 0;
+        width: 100%;
+      }
+
+      table {
+        min-width: 820px;
+      }
+    }
+  </style>
+  {% block extra_head %}{% endblock %}
+</head>
+
+<body>
+  {% set cur_path = request.url.path %}
+
+  {# 简单的路由逻辑：如果以 /funds 开头，则为基金模式；否则默认为股票模式 #}
+  {% set is_funds = cur_path.startswith('/funds') %}
+  {% set is_stocks = not is_funds %}
+
+  <header>
+    <div class="topbar">
+      <div class="brand">
+        <div class="title">个人股票量化监控系统</div>
+        <!-- Level 1 Navigation -->
+        <div class="nav-l1">
+          <a href="/" class="{% if is_stocks %}active{% endif %}">股票</a>
+          <a href="/funds" class="{% if is_funds %}active{% endif %}">基金</a>
+        </div>
+      </div>
+      <div class="status">
+        <span id="aiBadge" class="badge">AI：-</span>
+        <span class="badge">最后同步：<span id="lastSync">-</span></span>
+        <button class="btn" onclick="manualSync()">手动同步</button>
+        {% block header_right %}{% endblock %}
+      </div>
+    </div>
+
+    <!-- Level 2 Navigation -->
+    <div class="sub-bar">
+      <div class="sub-inner">
+        {% if is_stocks %}
+        <div class="nav-l2">
+          <a href="/" class="{% if cur_path == '/' %}active{% endif %}">自选监控</a>
+          <a href="/positions" class="{% if cur_path == '/positions' %}active{% endif %}">持仓管理</a>
+          <a href="/signals" class="{% if cur_path == '/signals' %}active{% endif %}">策略信号</a>
+        </div>
+        {% elif is_funds %}
+        <div class="nav-l2">
+          <!-- 基金板块二级菜单预留，当前为空或显示建设中提示 -->
+          <span style="color: rgba(255,255,255,0.4); font-size: 12px;">建设中...</span>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <script>
+    async function loadSyncStatus() {
+      try {
+        const res = await fetch('/api/sync/status');
+        const data = await res.json();
+        const el = document.getElementById('lastSync');
+        if (el) el.textContent = data.last_sync_at ?? '-';
+      } catch (e) { }
+    }
+
+    async function manualSync() {
+      try {
+        await fetch('/api/sync', { method: 'POST' });
+      } catch (e) {
+        alert('同步失败，请查看日志');
+      }
+      await loadSyncStatus();
+      if (typeof refreshPageData === 'function') {
+        await refreshPageData();
+      }
+    }
+
+    async function loadAIStatus() {
+      try {
+        const res = await fetch('/api/ai/status');
+        const data = await res.json();
+        const badge = document.getElementById('aiBadge');
+        if (!badge) return;
+        if (!data || data.enabled === false) {
+          badge.className = 'badge danger';
+          badge.textContent = 'AI：未配置';
+          return;
+        }
+        const inflight = data.inflight_code ? `生成中：${data.inflight_code}` : '';
+        const pending = Number(data.pending_count ?? 0);
+        const qsize = Number(data.queue_size ?? 0);
+        const lastErr = data.last_error ? String(data.last_error) : '';
+        if (inflight) {
+          badge.className = 'badge warn';
+          badge.textContent = `AI：${inflight}`;
+        } else if (pending > 0 || qsize > 0) {
+          badge.className = 'badge warn';
+          badge.textContent = `AI：排队中（${Math.max(pending, qsize)}）`;
+        } else if (lastErr) {
+          badge.className = 'badge danger';
+          badge.textContent = 'AI：异常（看日志）';
+        } else {
+          badge.className = 'badge ok';
+          badge.textContent = 'AI：空闲';
+        }
+      } catch (e) { }
+    }
+
+    loadSyncStatus();
+    setInterval(loadSyncStatus, 10000);
+    loadAIStatus();
+    setInterval(loadAIStatus, 3000);
+  </script>
+
+  {% block scripts %}{% endblock %}
+</body>
+
+</html>

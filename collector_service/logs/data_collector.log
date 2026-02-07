@@ -1,0 +1,439 @@
+2026-02-04 10:45:07,717 [INFO] __main__: 初始化数据采集服务...
+2026-02-04 10:45:08,234 [INFO] __main__: 资金流向功能已启用
+2026-02-04 10:45:08,236 [INFO] __main__: ============================================================
+2026-02-04 10:45:08,236 [INFO] __main__: 数据采集服务启动中...
+2026-02-04 10:45:08,236 [INFO] __main__: ============================================================
+2026-02-04 10:45:08,236 [INFO] __main__: 执行冷启动：加载历史数据...
+2026-02-05 15:22:04,852 [INFO] __main__: 初始化数据采集服务...
+2026-02-05 15:23:35,436 [INFO] __main__: 初始化数据采集服务...
+2026-02-05 15:23:35,442 [INFO] __main__: 资金流向功能已启用
+2026-02-05 15:23:35,442 [INFO] __main__: ============================================================
+2026-02-05 15:23:35,442 [INFO] __main__: 数据采集服务启动中...
+2026-02-05 15:23:35,443 [INFO] __main__: ============================================================
+2026-02-05 15:23:35,443 [INFO] __main__: 执行冷启动：加载历史数据...
+2026-02-05 15:23:57,158 [INFO] __main__: 启动实时数据采集...
+2026-02-05 15:23:57,160 [INFO] __main__: 启动 AI 报告生成器...
+2026-02-05 15:23:57,163 [INFO] __main__: 启动网格交易监控...
+2026-02-05 15:23:57,164 [INFO] engine.grid_monitor: 开始执行网格策略每日检查
+2026-02-05 15:23:57,164 [INFO] engine.grid_monitor: 网格监控已启动
+2026-02-05 15:23:57,164 [INFO] __main__: 启动自选股快照更新器...
+2026-02-05 15:23:57,166 [INFO] engine.snapshot_updater: 快照更新器已启动，更新间隔: 30秒
+2026-02-05 15:23:57,166 [INFO] __main__: ============================================================
+2026-02-05 15:23:57,166 [ERROR] engine.grid_reset_service: [sz000559] 检查失败: 'sqlite3.Row' object has no attribute 'get'
+2026-02-05 15:23:57,166 [INFO] __main__: 数据采集服务已成功启动！
+2026-02-05 15:23:57,167 [INFO] __main__: 按 Ctrl+C 停止服务
+2026-02-05 15:23:57,168 [INFO] __main__: ============================================================
+2026-02-05 15:23:57,168 [ERROR] engine.grid_reset_service: [sz002050] 检查失败: 'sqlite3.Row' object has no attribute 'get'
+2026-02-05 15:23:57,168 [INFO] engine.grid_monitor: 无策略需要重置
+2026-02-05 15:23:57,169 [ERROR] engine.snapshot_updater: 更新快照失败 sz000559: 'sqlite3.Row' object has no attribute 'get'
+2026-02-05 15:23:57,169 [ERROR] engine.snapshot_updater: 更新快照失败 sh600703: 'sqlite3.Row' object has no attribute 'get'
+2026-02-05 15:23:57,169 [ERROR] engine.snapshot_updater: 更新快照失败 sz159320: 'sqlite3.Row' object has no attribute 'get'
+2026-02-05 15:23:57,169 [ERROR] engine.snapshot_updater: 更新快照失败 sh515170: 'sqlite3.Row' object has no attribute 'get'
+2026-02-05 15:23:57,169 [ERROR] engine.snapshot_updater: 更新快照失败 sz159843: 'sqlite3.Row' object has no attribute 'get'
+2026-02-05 15:23:57,170 [ERROR] engine.snapshot_updater: 更新快照失败 sh515790: 'sqlite3.Row' object has no attribute 'get'
+2026-02-05 15:23:57,170 [ERROR] engine.snapshot_updater: 更新快照失败 sh512800: 'sqlite3.Row' object has no attribute 'get'
+2026-02-05 15:23:57,170 [ERROR] engine.snapshot_updater: 更新快照失败 sh512880: 'sqlite3.Row' object has no attribute 'get'
+2026-02-05 15:23:57,170 [ERROR] engine.snapshot_updater: 更新快照失败 sz159206: 'sqlite3.Row' object has no attribute 'get'
+2026-02-05 15:23:57,171 [ERROR] engine.snapshot_updater: 更新快照失败 sh512170: 'sqlite3.Row' object has no attribute 'get'
+2026-02-05 15:23:57,171 [ERROR] engine.snapshot_updater: 更新快照失败 sh561910: 'sqlite3.Row' object has no attribute 'get'
+2026-02-05 15:23:57,171 [ERROR] engine.snapshot_updater: 更新快照失败 sh513090: 'sqlite3.Row' object has no attribute 'get'
+2026-02-05 15:23:57,171 [ERROR] engine.snapshot_updater: 更新快照失败 sz159770: 'sqlite3.Row' object has no attribute 'get'
+2026-02-05 15:23:57,171 [ERROR] engine.snapshot_updater: 更新快照失败 sh562500: 'sqlite3.Row' object has no attribute 'get'
+2026-02-05 15:23:57,172 [ERROR] engine.snapshot_updater: 更新快照失败 sz159949: 'sqlite3.Row' object has no attribute 'get'
+2026-02-05 15:23:57,172 [ERROR] engine.snapshot_updater: 更新快照失败 sz159915: 'sqlite3.Row' object has no attribute 'get'
+2026-02-05 15:23:57,172 [ERROR] engine.snapshot_updater: 更新快照失败 sz159819: 'sqlite3.Row' object has no attribute 'get'
+2026-02-05 15:23:57,172 [ERROR] engine.snapshot_updater: 更新快照失败 sh515120: 'sqlite3.Row' object has no attribute 'get'
+2026-02-05 15:23:57,173 [ERROR] engine.snapshot_updater: 更新快照失败 sz159583: 'sqlite3.Row' object has no attribute 'get'
+2026-02-05 15:23:57,173 [ERROR] engine.snapshot_updater: 更新快照失败 sh515980: 'sqlite3.Row' object has no attribute 'get'
+2026-02-05 15:23:57,173 [ERROR] engine.snapshot_updater: 更新快照失败 sh510880: 'sqlite3.Row' object has no attribute 'get'
+2026-02-05 15:23:57,173 [ERROR] engine.snapshot_updater: 更新快照失败 sh515880: 'sqlite3.Row' object has no attribute 'get'
+2026-02-05 15:23:57,173 [ERROR] engine.snapshot_updater: 更新快照失败 sh588000: 'sqlite3.Row' object has no attribute 'get'
+2026-02-05 15:23:57,175 [ERROR] engine.snapshot_updater: 更新快照失败 sh513120: 'sqlite3.Row' object has no attribute 'get'
+2026-02-05 15:23:57,175 [ERROR] engine.snapshot_updater: 更新快照失败 sz159608: 'sqlite3.Row' object has no attribute 'get'
+2026-02-05 15:23:57,175 [ERROR] engine.snapshot_updater: 更新快照失败 sh562800: 'sqlite3.Row' object has no attribute 'get'
+2026-02-05 15:23:57,176 [ERROR] engine.snapshot_updater: 更新快照失败 sz159713: 'sqlite3.Row' object has no attribute 'get'
+2026-02-05 15:23:57,176 [ERROR] engine.snapshot_updater: 更新快照失败 sh561980: 'sqlite3.Row' object has no attribute 'get'
+2026-02-05 15:23:57,176 [ERROR] engine.snapshot_updater: 更新快照失败 sh513180: 'sqlite3.Row' object has no attribute 'get'
+2026-02-05 15:23:57,177 [ERROR] engine.snapshot_updater: 更新快照失败 sh512760: 'sqlite3.Row' object has no attribute 'get'
+2026-02-05 15:23:57,177 [ERROR] engine.snapshot_updater: 更新快照失败 sh512480: 'sqlite3.Row' object has no attribute 'get'
+2026-02-05 15:23:57,177 [ERROR] engine.snapshot_updater: 更新快照失败 sh515220: 'sqlite3.Row' object has no attribute 'get'
+2026-02-05 15:23:57,178 [ERROR] engine.snapshot_updater: 更新快照失败 sz159870: 'sqlite3.Row' object has no attribute 'get'
+2026-02-05 15:23:57,178 [ERROR] engine.snapshot_updater: 更新快照失败 sh518880: 'sqlite3.Row' object has no attribute 'get'
+2026-02-05 15:23:57,179 [ERROR] engine.snapshot_updater: 更新快照失败 sz002050: 'sqlite3.Row' object has no attribute 'get'
+2026-02-05 15:23:57,180 [INFO] engine.snapshot_updater: 快照更新完成: 0/35 只股票, 耗时 0.01秒
+2026-02-05 15:28:20,918 [INFO] __main__: 初始化数据采集服务...
+2026-02-05 15:29:44,171 [INFO] __main__: 初始化数据采集服务...
+2026-02-05 15:29:44,759 [INFO] __main__: 资金流向功能已启用
+2026-02-05 15:29:44,759 [INFO] __main__: ============================================================
+2026-02-05 15:29:44,759 [INFO] __main__: 数据采集服务启动中...
+2026-02-05 15:29:44,760 [INFO] __main__: ============================================================
+2026-02-05 15:29:44,760 [INFO] __main__: 执行冷启动：加载历史数据...
+2026-02-05 15:30:30,328 [INFO] __main__: 启动实时数据采集...
+2026-02-05 15:30:30,329 [INFO] __main__: 启动 AI 报告生成器...
+2026-02-05 15:30:30,487 [INFO] __main__: 启动网格交易监控...
+2026-02-05 15:30:30,488 [INFO] engine.grid_monitor: 开始执行网格策略每日检查
+2026-02-05 15:30:30,488 [INFO] engine.grid_monitor: 网格监控已启动
+2026-02-05 15:30:30,488 [INFO] __main__: 启动自选股快照更新器...
+2026-02-05 15:30:30,489 [INFO] engine.snapshot_updater: 快照更新器已启动，更新间隔: 30秒
+2026-02-05 15:30:30,489 [INFO] __main__: ============================================================
+2026-02-05 15:30:30,489 [INFO] __main__: 数据采集服务已成功启动！
+2026-02-05 15:30:30,490 [INFO] __main__: 按 Ctrl+C 停止服务
+2026-02-05 15:30:30,490 [INFO] __main__: ============================================================
+2026-02-05 15:30:31,564 [ERROR] engine.grid_reset_service: [sz000559] 检查失败: unsupported operand type(s) for -: 'float' and 'decimal.Decimal'
+2026-02-05 15:30:34,221 [ERROR] engine.grid_reset_service: [sz002050] 检查失败: unsupported operand type(s) for -: 'float' and 'decimal.Decimal'
+2026-02-05 15:30:34,222 [INFO] engine.grid_monitor: 无策略需要重置
+2026-02-05 15:30:41,420 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 10.93秒
+2026-02-05 15:31:18,795 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 7.37秒
+2026-02-05 15:31:55,629 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 6.83秒
+2026-02-05 15:32:31,902 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 6.26秒
+2026-02-05 15:33:09,299 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 7.38秒
+2026-02-05 15:33:46,078 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 6.76秒
+2026-02-05 15:34:23,136 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 7.05秒
+2026-02-05 15:34:49,388 [INFO] __main__: 初始化数据采集服务...
+2026-02-05 15:34:49,895 [INFO] __main__: 资金流向功能已启用
+2026-02-05 15:34:49,896 [INFO] __main__: ============================================================
+2026-02-05 15:34:49,896 [INFO] __main__: 数据采集服务启动中...
+2026-02-05 15:34:49,896 [INFO] __main__: ============================================================
+2026-02-05 15:34:49,896 [INFO] __main__: 执行冷启动：加载历史数据...
+2026-02-05 15:35:42,444 [INFO] __main__: 启动实时数据采集...
+2026-02-05 15:35:42,445 [INFO] __main__: 启动 AI 报告生成器...
+2026-02-05 15:35:42,573 [INFO] __main__: 启动网格交易监控...
+2026-02-05 15:35:42,574 [INFO] engine.grid_monitor: 开始执行网格策略每日检查
+2026-02-05 15:35:42,574 [INFO] engine.grid_monitor: 网格监控已启动
+2026-02-05 15:35:42,574 [INFO] __main__: 启动自选股快照更新器...
+2026-02-05 15:35:42,575 [INFO] engine.snapshot_updater: 快照更新器已启动，更新间隔: 30秒
+2026-02-05 15:35:42,575 [INFO] __main__: ============================================================
+2026-02-05 15:35:42,575 [INFO] __main__: 数据采集服务已成功启动！
+2026-02-05 15:35:42,575 [INFO] __main__: 按 Ctrl+C 停止服务
+2026-02-05 15:35:42,575 [INFO] __main__: ============================================================
+2026-02-05 15:35:43,461 [ERROR] engine.grid_reset_service: [sz000559] 检查失败: unsupported operand type(s) for -: 'float' and 'decimal.Decimal'
+2026-02-05 15:35:44,095 [ERROR] engine.grid_reset_service: [sz002050] 检查失败: unsupported operand type(s) for -: 'float' and 'decimal.Decimal'
+2026-02-05 15:35:44,096 [INFO] engine.grid_monitor: 无策略需要重置
+2026-02-05 15:35:54,878 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 12.30秒
+2026-02-05 15:36:32,433 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 7.55秒
+2026-02-05 15:37:09,898 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 7.46秒
+2026-02-05 15:37:47,913 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 8.01秒
+2026-02-05 15:38:24,823 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 6.90秒
+2026-02-05 15:39:01,830 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 7.01秒
+2026-02-05 15:39:39,387 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 7.54秒
+2026-02-05 15:39:44,309 [INFO] __main__: 初始化数据采集服务...
+2026-02-05 15:39:45,087 [INFO] __main__: 资金流向功能已启用
+2026-02-05 15:39:45,087 [INFO] __main__: ============================================================
+2026-02-05 15:39:45,088 [INFO] __main__: 数据采集服务启动中...
+2026-02-05 15:39:45,088 [INFO] __main__: ============================================================
+2026-02-05 15:39:45,088 [INFO] __main__: 执行冷启动：加载历史数据...
+2026-02-05 15:40:16,591 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 7.20秒
+2026-02-05 15:40:56,300 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 9.71秒
+2026-02-05 15:40:56,756 [INFO] __main__: 初始化数据采集服务...
+2026-02-05 15:40:57,265 [INFO] __main__: 资金流向功能已启用
+2026-02-05 15:40:57,265 [INFO] __main__: ============================================================
+2026-02-05 15:40:57,265 [INFO] __main__: 数据采集服务启动中...
+2026-02-05 15:40:57,266 [INFO] __main__: ============================================================
+2026-02-05 15:40:57,266 [INFO] __main__: 执行冷启动：加载历史数据...
+2026-02-05 15:41:34,366 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 8.05秒
+2026-02-05 15:41:45,158 [INFO] __main__: 启动实时数据采集...
+2026-02-05 15:41:45,159 [INFO] __main__: 启动 AI 报告生成器...
+2026-02-05 15:41:45,319 [INFO] __main__: 启动网格交易监控...
+2026-02-05 15:41:45,320 [INFO] engine.grid_monitor: 开始执行网格策略每日检查
+2026-02-05 15:41:45,320 [INFO] engine.grid_monitor: 网格监控已启动
+2026-02-05 15:41:45,320 [INFO] __main__: 启动自选股快照更新器...
+2026-02-05 15:41:45,320 [INFO] engine.snapshot_updater: 快照更新器已启动，更新间隔: 30秒
+2026-02-05 15:41:45,321 [INFO] __main__: ============================================================
+2026-02-05 15:41:45,321 [INFO] __main__: 数据采集服务已成功启动！
+2026-02-05 15:41:45,321 [INFO] __main__: 按 Ctrl+C 停止服务
+2026-02-05 15:41:45,321 [INFO] __main__: ============================================================
+2026-02-05 15:41:45,888 [ERROR] engine.grid_reset_service: [sz000559] 检查失败: unsupported operand type(s) for -: 'float' and 'decimal.Decimal'
+2026-02-05 15:41:46,903 [ERROR] engine.grid_reset_service: [sz002050] 检查失败: unsupported operand type(s) for -: 'float' and 'decimal.Decimal'
+2026-02-05 15:41:46,905 [INFO] engine.grid_monitor: 无策略需要重置
+2026-02-05 15:41:58,462 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 13.14秒
+2026-02-05 15:42:11,559 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 7.18秒
+2026-02-05 15:42:35,448 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 6.97秒
+2026-02-05 15:42:50,465 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 8.90秒
+2026-02-05 15:43:11,858 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 6.41秒
+2026-02-05 15:43:28,725 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 8.25秒
+2026-02-05 15:43:49,092 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 7.23秒
+2026-02-05 15:44:08,183 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 9.45秒
+2026-02-05 15:44:26,315 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 7.21秒
+2026-02-05 15:44:45,148 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 6.96秒
+2026-02-05 15:45:03,550 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 7.23秒
+2026-02-05 15:45:22,340 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 7.19秒
+2026-02-05 15:45:39,995 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 6.43秒
+2026-02-05 15:46:00,243 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 7.89秒
+2026-02-05 15:46:17,793 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 7.79秒
+2026-02-05 15:46:37,228 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 6.98秒
+2026-02-05 15:46:55,238 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 7.44秒
+2026-02-05 15:47:16,403 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 9.16秒
+2026-02-05 15:47:33,706 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 8.46秒
+2026-02-05 15:47:54,166 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 7.75秒
+2026-02-05 15:48:11,244 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 7.54秒
+2026-02-05 15:48:31,418 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 7.25秒
+2026-02-05 15:48:47,640 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 6.38秒
+2026-02-05 15:49:08,619 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 7.19秒
+2026-02-05 15:49:25,147 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 7.50秒
+2026-02-05 15:49:46,476 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 7.85秒
+2026-02-05 15:50:04,514 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 9.36秒
+2026-02-05 15:50:24,563 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 8.07秒
+2026-02-05 15:50:41,813 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 7.29秒
+2026-02-05 15:51:02,088 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 7.51秒
+2026-02-05 15:51:18,725 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 6.90秒
+2026-02-05 15:51:39,253 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 7.16秒
+2026-02-05 15:51:55,415 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 6.67秒
+2026-02-05 15:52:16,404 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 7.15秒
+2026-02-05 15:52:32,976 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 7.56秒
+2026-02-05 15:52:53,185 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 6.78秒
+2026-02-05 15:53:12,001 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 9.02秒
+2026-02-05 15:53:30,376 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 7.18秒
+2026-02-05 15:53:48,388 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 6.37秒
+2026-02-05 15:54:07,281 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 6.90秒
+2026-02-05 15:54:26,266 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 7.87秒
+2026-02-05 15:54:44,206 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 6.91秒
+2026-02-05 15:55:03,281 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 7.01秒
+2026-02-05 15:55:21,401 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 7.18秒
+2026-02-05 15:55:39,951 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 6.66秒
+2026-02-05 15:55:58,044 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 6.64秒
+2026-02-05 15:56:18,748 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 8.78秒
+2026-02-05 15:56:35,547 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 7.50秒
+2026-02-05 15:56:55,684 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 6.92秒
+2026-02-05 15:57:12,494 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 6.94秒
+2026-02-05 15:58:09,179 [INFO] __main__: 初始化数据采集服务...
+2026-02-05 15:58:09,668 [INFO] __main__: 资金流向功能已启用
+2026-02-05 15:58:09,668 [INFO] __main__: ============================================================
+2026-02-05 15:58:09,668 [INFO] __main__: 数据采集服务启动中...
+2026-02-05 15:58:09,668 [INFO] __main__: ============================================================
+2026-02-05 15:58:09,668 [INFO] __main__: 执行冷启动：加载历史数据...
+2026-02-05 15:58:53,488 [INFO] __main__: 启动实时数据采集...
+2026-02-05 15:58:53,488 [INFO] __main__: 启动 AI 报告生成器...
+2026-02-05 15:58:53,603 [INFO] __main__: 启动网格交易监控...
+2026-02-05 15:58:53,604 [INFO] engine.grid_monitor: 开始执行网格策略每日检查
+2026-02-05 15:58:53,604 [INFO] engine.grid_monitor: 网格监控已启动
+2026-02-05 15:58:53,604 [INFO] __main__: 启动自选股快照更新器...
+2026-02-05 15:58:53,605 [INFO] engine.snapshot_updater: 快照更新器已启动，更新间隔: 30秒
+2026-02-05 15:58:53,605 [INFO] __main__: ============================================================
+2026-02-05 15:58:53,605 [INFO] __main__: 数据采集服务已成功启动！
+2026-02-05 15:58:53,605 [INFO] __main__: 按 Ctrl+C 停止服务
+2026-02-05 15:58:53,605 [INFO] __main__: ============================================================
+2026-02-05 15:58:55,164 [ERROR] engine.grid_reset_service: [sz000559] 检查失败: unsupported operand type(s) for -: 'float' and 'decimal.Decimal'
+2026-02-05 15:58:55,921 [ERROR] engine.grid_reset_service: [sz002050] 检查失败: unsupported operand type(s) for -: 'float' and 'decimal.Decimal'
+2026-02-05 15:58:55,922 [INFO] engine.grid_monitor: 无策略需要重置
+2026-02-05 15:59:06,148 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 12.54秒
+2026-02-05 15:59:42,725 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 6.56秒
+2026-02-05 16:00:19,878 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 7.14秒
+2026-02-05 16:00:57,534 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 7.65秒
+2026-02-05 16:01:33,871 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 6.32秒
+2026-02-05 16:02:11,249 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 7.36秒
+2026-02-05 16:02:48,716 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 7.46秒
+2026-02-05 16:03:25,043 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 6.32秒
+2026-02-05 16:04:01,645 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 6.59秒
+2026-02-05 16:04:37,750 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 6.09秒
+2026-02-05 16:05:15,520 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 7.76秒
+2026-02-05 16:05:53,256 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 7.72秒
+2026-02-05 16:06:30,791 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 7.53秒
+2026-02-05 16:07:07,173 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 6.37秒
+2026-02-05 16:07:43,981 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 6.79秒
+2026-02-05 16:08:21,261 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 7.27秒
+2026-02-05 16:08:58,119 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 6.85秒
+2026-02-05 16:09:36,078 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 7.95秒
+2026-02-05 16:10:13,395 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 7.31秒
+2026-02-05 16:10:50,347 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 6.95秒
+2026-02-05 16:11:28,091 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 7.73秒
+2026-02-05 16:12:04,721 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 6.62秒
+2026-02-05 16:12:42,699 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 7.98秒
+2026-02-05 16:13:20,140 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 7.43秒
+2026-02-05 16:13:56,500 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 6.36秒
+2026-02-05 16:14:33,759 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 7.26秒
+2026-02-05 16:15:11,833 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 8.07秒
+2026-02-05 16:15:48,750 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 6.91秒
+2026-02-05 16:16:27,053 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 8.30秒
+2026-02-05 16:17:04,285 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 7.20秒
+2026-02-05 16:17:41,459 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 7.16秒
+2026-02-05 16:18:19,755 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 8.29秒
+2026-02-05 16:18:56,966 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 7.21秒
+2026-02-05 16:19:36,627 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 9.65秒
+2026-02-05 16:20:13,916 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 7.29秒
+2026-02-05 16:20:50,860 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 6.93秒
+2026-02-05 16:21:28,784 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 7.92秒
+2026-02-05 16:22:08,349 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 9.55秒
+2026-02-05 16:22:45,941 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 7.59秒
+2026-02-05 16:27:43,366 [INFO] __main__: 初始化数据采集服务...
+2026-02-05 16:27:43,856 [INFO] __main__: 资金流向功能已启用
+2026-02-05 16:27:43,856 [INFO] __main__: ============================================================
+2026-02-05 16:27:43,857 [INFO] __main__: 数据采集服务启动中...
+2026-02-05 16:27:43,857 [INFO] __main__: ============================================================
+2026-02-05 16:27:43,857 [INFO] __main__: 执行冷启动：加载历史数据...
+2026-02-05 16:28:31,358 [INFO] __main__: 启动实时数据采集...
+2026-02-05 16:28:31,360 [INFO] __main__: 启动 AI 报告生成器...
+2026-02-05 16:28:31,474 [INFO] __main__: 启动网格交易监控...
+2026-02-05 16:28:31,475 [INFO] engine.grid_monitor: 开始执行网格策略每日检查
+2026-02-05 16:28:31,475 [INFO] engine.grid_monitor: 网格监控已启动
+2026-02-05 16:28:31,475 [INFO] __main__: 启动自选股快照更新器...
+2026-02-05 16:28:31,476 [INFO] engine.snapshot_updater: 快照更新器已启动，更新间隔: 30秒
+2026-02-05 16:28:31,476 [INFO] __main__: ============================================================
+2026-02-05 16:28:31,476 [INFO] __main__: 数据采集服务已成功启动！
+2026-02-05 16:28:31,476 [INFO] __main__: 按 Ctrl+C 停止服务
+2026-02-05 16:28:31,476 [INFO] __main__: ============================================================
+2026-02-05 16:28:32,823 [ERROR] engine.grid_reset_service: [sz000559] 检查失败: unsupported operand type(s) for -: 'float' and 'decimal.Decimal'
+2026-02-05 16:28:33,317 [ERROR] engine.grid_reset_service: [sz002050] 检查失败: unsupported operand type(s) for -: 'float' and 'decimal.Decimal'
+2026-02-05 16:28:33,317 [INFO] engine.grid_monitor: 无策略需要重置
+2026-02-05 16:28:43,986 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 12.51秒
+2026-02-05 16:29:21,578 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 7.58秒
+2026-02-05 16:29:58,547 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 6.96秒
+2026-02-05 16:30:34,691 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 6.14秒
+2026-02-05 16:31:11,969 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 7.27秒
+2026-02-05 16:31:49,620 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 7.65秒
+2026-02-05 16:32:27,919 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 8.29秒
+2026-02-05 16:33:05,143 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 7.22秒
+2026-02-05 16:33:43,448 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 8.29秒
+2026-02-05 16:34:20,969 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 7.52秒
+2026-02-05 16:38:43,388 [INFO] __main__: 初始化数据采集服务...
+2026-02-05 16:38:43,884 [INFO] __main__: 资金流向功能已启用
+2026-02-05 16:38:43,884 [INFO] __main__: ============================================================
+2026-02-05 16:38:43,884 [INFO] __main__: 数据采集服务启动中...
+2026-02-05 16:38:43,884 [INFO] __main__: ============================================================
+2026-02-05 16:38:43,885 [INFO] __main__: 执行冷启动：加载历史数据...
+2026-02-05 16:38:55,392 [ERROR] engine.collector: 冷启动失败 sh588000: HTTPSConnectionPool(host='quotes.sina.cn', port=443): Max retries exceeded with url: /cn/api/jsonp.php/var%20_sh588000_5/CN_MarketDataService.getKLineData?symbol=sh588000&scale=5&ma=no&datalen=1500 (Caused by SSLError(SSLEOFError(8, 'EOF occurred in violation of protocol (_ssl.c:992)')))
+Traceback (most recent call last):
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python311\Lib\site-packages\urllib3\connectionpool.py", line 464, in _make_request
+    self._validate_conn(conn)
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python311\Lib\site-packages\urllib3\connectionpool.py", line 1093, in _validate_conn
+    conn.connect()
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python311\Lib\site-packages\urllib3\connection.py", line 796, in connect
+    sock_and_verified = _ssl_wrap_socket_and_match_hostname(
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python311\Lib\site-packages\urllib3\connection.py", line 975, in _ssl_wrap_socket_and_match_hostname
+    ssl_sock = ssl_wrap_socket(
+               ^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python311\Lib\site-packages\urllib3\util\ssl_.py", line 483, in ssl_wrap_socket
+    ssl_sock = _ssl_wrap_socket_impl(sock, context, tls_in_tls, server_hostname)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python311\Lib\site-packages\urllib3\util\ssl_.py", line 527, in _ssl_wrap_socket_impl
+    return ssl_context.wrap_socket(sock, server_hostname=server_hostname)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python311\Lib\ssl.py", line 517, in wrap_socket
+    return self.sslsocket_class._create(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python311\Lib\ssl.py", line 1075, in _create
+    self.do_handshake()
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python311\Lib\ssl.py", line 1346, in do_handshake
+    self._sslobj.do_handshake()
+ssl.SSLEOFError: EOF occurred in violation of protocol (_ssl.c:992)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python311\Lib\site-packages\urllib3\connectionpool.py", line 787, in urlopen
+    response = self._make_request(
+               ^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python311\Lib\site-packages\urllib3\connectionpool.py", line 488, in _make_request
+    raise new_e
+urllib3.exceptions.SSLError: EOF occurred in violation of protocol (_ssl.c:992)
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python311\Lib\site-packages\requests\adapters.py", line 644, in send
+    resp = conn.urlopen(
+           ^^^^^^^^^^^^^
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python311\Lib\site-packages\urllib3\connectionpool.py", line 841, in urlopen
+    retries = retries.increment(
+              ^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python311\Lib\site-packages\urllib3\util\retry.py", line 535, in increment
+    raise MaxRetryError(_pool, url, reason) from reason  # type: ignore[arg-type]
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+urllib3.exceptions.MaxRetryError: HTTPSConnectionPool(host='quotes.sina.cn', port=443): Max retries exceeded with url: /cn/api/jsonp.php/var%20_sh588000_5/CN_MarketDataService.getKLineData?symbol=sh588000&scale=5&ma=no&datalen=1500 (Caused by SSLError(SSLEOFError(8, 'EOF occurred in violation of protocol (_ssl.c:992)')))
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\Admin\Desktop\新建文件夹\StockMonitor\collector_service\engine\collector.py", line 85, in cold_start
+    self.cold_start_for_code(code)
+  File "C:\Users\Admin\Desktop\新建文件夹\StockMonitor\collector_service\engine\collector.py", line 90, in cold_start_for_code
+    k5 = self.fetch_kline(code, scale=5, count=KLINE_5M_COUNT)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\Desktop\新建文件夹\StockMonitor\collector_service\engine\collector.py", line 346, in fetch_kline
+    resp = requests.get(url, headers=headers, params=params, timeout=HTTP_TIMEOUT)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python311\Lib\site-packages\requests\api.py", line 73, in get
+    return request("get", url, params=params, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python311\Lib\site-packages\requests\api.py", line 59, in request
+    return session.request(method=method, url=url, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python311\Lib\site-packages\requests\sessions.py", line 589, in request
+    resp = self.send(prep, **send_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python311\Lib\site-packages\requests\sessions.py", line 703, in send
+    r = adapter.send(request, **kwargs)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Admin\AppData\Local\Programs\Python\Python311\Lib\site-packages\requests\adapters.py", line 675, in send
+    raise SSLError(e, request=request)
+requests.exceptions.SSLError: HTTPSConnectionPool(host='quotes.sina.cn', port=443): Max retries exceeded with url: /cn/api/jsonp.php/var%20_sh588000_5/CN_MarketDataService.getKLineData?symbol=sh588000&scale=5&ma=no&datalen=1500 (Caused by SSLError(SSLEOFError(8, 'EOF occurred in violation of protocol (_ssl.c:992)')))
+2026-02-05 16:41:36,099 [INFO] __main__: 初始化数据采集服务...
+2026-02-05 16:41:36,603 [INFO] __main__: 资金流向功能已启用
+2026-02-05 16:41:36,604 [INFO] __main__: ============================================================
+2026-02-05 16:41:36,604 [INFO] __main__: 数据采集服务启动中...
+2026-02-05 16:41:36,604 [INFO] __main__: ============================================================
+2026-02-05 16:41:36,604 [INFO] __main__: 执行冷启动：加载历史数据...
+2026-02-05 16:42:25,428 [INFO] __main__: 启动实时数据采集...
+2026-02-05 16:42:25,429 [INFO] __main__: 启动 AI 报告生成器...
+2026-02-05 16:42:25,556 [INFO] __main__: 启动网格交易监控...
+2026-02-05 16:42:25,557 [INFO] engine.grid_monitor: 网格监控已启动
+2026-02-05 16:42:25,557 [INFO] __main__: 启动自选股快照更新器...
+2026-02-05 16:42:25,558 [INFO] engine.snapshot_updater: 快照更新器已启动，更新间隔: 30秒
+2026-02-05 16:42:25,558 [INFO] __main__: ============================================================
+2026-02-05 16:42:25,558 [INFO] __main__: 数据采集服务已成功启动！
+2026-02-05 16:42:25,558 [INFO] __main__: 按 Ctrl+C 停止服务
+2026-02-05 16:42:25,559 [INFO] __main__: ============================================================
+2026-02-05 16:42:25,640 [INFO] engine.grid_monitor: [sz000559] 检测到新持仓，生成网格策略
+2026-02-05 16:42:25,640 [INFO] engine.grid_reset_service: [sz000559] 开始完整重置网格策略
+2026-02-05 16:42:25,818 [INFO] engine.grid_reset_service: [sz000559] 新边界: 上沿=23.71, 下沿=9.77, ATR=1.2740
+2026-02-05 16:42:25,818 [INFO] engine.grid_reset_service: 在最近60天内生成 12 个锚点进行回测
+2026-02-05 16:42:26,243 [INFO] engine.grid_reset_service: Lookback胜率统计:
+2026-02-05 16:42:26,244 [INFO] engine.grid_reset_service:   5天: 1/5 (20.0%)
+2026-02-05 16:42:26,244 [INFO] engine.grid_reset_service:   10天: 1/5 (20.0%)
+2026-02-05 16:42:26,244 [INFO] engine.grid_reset_service:   15天: 1/5 (20.0%)
+2026-02-05 16:42:26,244 [INFO] engine.grid_reset_service:   20天: 2/5 (40.0%)
+2026-02-05 16:42:26,244 [INFO] engine.grid_reset_service:   25天: 0/5 (0.0%)
+2026-02-05 16:42:26,245 [INFO] engine.grid_reset_service:   30天: 0/5 (0.0%)
+2026-02-05 16:42:26,245 [INFO] engine.grid_reset_service: 选择最佳lookback: 20天 (胜率: 40.0%)
+2026-02-05 16:42:26,245 [INFO] engine.grid_reset_service: [sz000559] 最佳lookback: 20天
+2026-02-05 16:42:26,261 [INFO] engine.grid_reset_service: [sz000559] 最优步长: 1.9, 回测收益: -15.01%
+2026-02-05 16:42:26,557 [INFO] engine.grid_reset_service: [sz000559] 策略重置完成
+2026-02-05 16:42:26,558 [INFO] engine.grid_monitor: [sz002050] 检测到新持仓，生成网格策略
+2026-02-05 16:42:26,558 [INFO] engine.grid_reset_service: [sz002050] 开始完整重置网格策略
+2026-02-05 16:42:26,733 [INFO] engine.grid_reset_service: [sz002050] 新边界: 上沿=64.56, 下沿=40.86, ATR=2.5275
+2026-02-05 16:42:26,733 [INFO] engine.grid_reset_service: 在最近60天内生成 12 个锚点进行回测
+2026-02-05 16:42:27,800 [INFO] engine.grid_reset_service: Lookback胜率统计:
+2026-02-05 16:42:27,800 [INFO] engine.grid_reset_service:   5天: 2/10 (20.0%)
+2026-02-05 16:42:27,800 [INFO] engine.grid_reset_service:   10天: 2/10 (20.0%)
+2026-02-05 16:42:27,802 [INFO] engine.grid_reset_service:   15天: 1/10 (10.0%)
+2026-02-05 16:42:27,802 [INFO] engine.grid_reset_service:   20天: 0/10 (0.0%)
+2026-02-05 16:42:27,802 [INFO] engine.grid_reset_service:   25天: 3/10 (30.0%)
+2026-02-05 16:42:27,802 [INFO] engine.grid_reset_service:   30天: 2/10 (20.0%)
+2026-02-05 16:42:27,802 [INFO] engine.grid_reset_service: 选择最佳lookback: 25天 (胜率: 30.0%)
+2026-02-05 16:42:27,803 [INFO] engine.grid_reset_service: [sz002050] 最佳lookback: 25天
+2026-02-05 16:42:27,821 [INFO] engine.grid_reset_service: [sz002050] 最优步长: 1.2, 回测收益: -7.31%
+2026-02-05 16:42:28,276 [INFO] engine.grid_reset_service: [sz002050] 策略重置完成
+2026-02-05 16:42:28,277 [INFO] engine.grid_monitor: 开始执行网格策略每日检查
+2026-02-05 16:42:30,476 [ERROR] engine.grid_reset_service: [sz000559] 检查失败: unsupported operand type(s) for -: 'float' and 'decimal.Decimal'
+2026-02-05 16:42:31,410 [ERROR] engine.grid_reset_service: [sz002050] 检查失败: unsupported operand type(s) for -: 'float' and 'decimal.Decimal'
+2026-02-05 16:42:31,411 [INFO] engine.grid_monitor: 无策略需要重置
+2026-02-05 16:42:39,681 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 14.12秒
+2026-02-05 16:43:17,958 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 8.26秒
+2026-02-05 16:43:55,080 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 7.11秒
+2026-02-05 16:44:34,158 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 9.08秒
+2026-02-05 16:45:11,534 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 7.37秒
+2026-02-05 16:45:48,603 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 7.07秒
+2026-02-05 16:46:26,002 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 7.40秒
+2026-02-05 16:47:03,452 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 7.45秒
+2026-02-05 16:47:42,417 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 8.96秒
+2026-02-05 16:48:20,141 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 7.71秒
+2026-02-05 16:48:56,928 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 6.79秒
+2026-02-05 16:49:33,997 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 7.06秒
+2026-02-05 16:50:11,671 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 7.67秒
+2026-02-05 16:50:50,906 [INFO] engine.snapshot_updater: 快照更新完成: 39/39 只股票, 耗时 9.23秒
+2026-02-06 09:17:29,632 [INFO] __main__: 初始化数据采集服务...
+2026-02-06 09:17:30,135 [INFO] __main__: 资金流向功能已启用
+2026-02-06 09:17:30,135 [INFO] __main__: ============================================================
+2026-02-06 09:17:30,135 [INFO] __main__: 数据采集服务启动中...
+2026-02-06 09:17:30,135 [INFO] __main__: ============================================================
+2026-02-06 09:17:30,135 [INFO] __main__: 执行冷启动：加载历史数据...

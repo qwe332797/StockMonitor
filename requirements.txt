@@ -1,0 +1,11 @@
+# GUI 依赖
+PyQt6==6.6.1
+PyQt6-Qt6==6.6.1
+PyQt6-sip==13.6.0
+
+# 网络请求
+requests==2.31.0
+
+# 数据处理
+pandas==2.1.4
+numpy==1.26.2

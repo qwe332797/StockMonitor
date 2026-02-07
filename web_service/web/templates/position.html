@@ -1,0 +1,248 @@
+{% extends "_base.html" %}
+
+{% block title %}持仓管理 - 个人股票量化监控系统{% endblock %}
+
+{% block content %}
+<div class="grid">
+  <div class="card">
+    <div class="head">
+      <div>
+        <div class="h">持仓概览</div>
+        <div class="sub">单机辅助：自动计算盈亏与仓位；“信号”列会提示策略触发与卖点/风控</div>
+      </div>
+      <div class="row" style="justify-content:flex-end;">
+        <span class="pill">总市值：<b id="totalMV">-</b></span>
+        <span class="pill">总成本：<b id="totalCV">-</b></span>
+        <span class="pill">今日总盈亏：<b id="totalTodayPNL">-</b></span>
+        <span class="pill">总盈亏：<b id="totalPNL">-</b>（<b id="totalPNLPct">-</b>）</span>
+      </div>
+    </div>
+    <div class="body">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>代码</th>
+              <th>名称</th>
+              <th class="num">数量</th>
+              <th class="num">成本价</th>
+              <th class="num">K线</th>
+              <th class="num">主力净额</th>
+              <th class="num">现价</th>
+              <th class="num">当日%</th>
+              <th class="num">市值</th>
+              <th class="num">盈亏</th>
+              <th class="num">盈亏%</th>
+              <th class="num">仓位%</th>
+              <th>卖出计划</th>
+              <th class="num">挂单价</th>
+              <th>计划时间</th>
+              <th>状态</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="positions"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cleared Positions Table -->
+  <div class="card" style="margin-top: 20px;">
+    <div class="head">
+      <div class="h">已清仓 / 历史记录</div>
+    </div>
+    <div class="body">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>代码</th>
+              <th>名称</th>
+              <th class="num">卖出均价</th>
+              <th>最后卖出时间</th>
+              <th class="num">现价</th>
+              <th class="num" title="卖出后至今的涨跌幅">卖后涨跌%</th>
+              <th class="num">总盈亏</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="clearedPositions"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function clsBySign(v) {
+    const n = (v === null || v === undefined) ? null : Number(v);
+    if (n === null || Number.isNaN(n)) return 'chg-flat';
+    if (n > 0) return 'chg-up';
+    if (n < 0) return 'chg-down';
+    return 'chg-flat';
+  }
+
+  function fmtPct(v) {
+    const n = (v === null || v === undefined) ? null : Number(v);
+    if (n === null || Number.isNaN(n)) return '-';
+    return `${n.toFixed(2)}%`;
+  }
+
+  function fmtNum(v) {
+    const n = (v === null || v === undefined) ? null : Number(v);
+    if (n === null || Number.isNaN(n)) return '-';
+    return n.toFixed(2);
+  }
+
+  function fmtMainFund(item) {
+    const netText = item.main_fund_net_text ?? '-';
+    const netYuan = (item.main_fund_net_yuan === null || item.main_fund_net_yuan === undefined) ? null : Number(item.main_fund_net_yuan);
+    const inflow = item.main_fund_in_text ?? '-';
+    const outflow = item.main_fund_out_text ?? '-';
+    const title = `流入：${inflow}；流出：${outflow}`;
+
+    let cls = 'chg-flat';
+    if (netYuan !== null && !Number.isNaN(netYuan)) {
+      if (netYuan > 0) cls = 'chg-up';
+      else if (netYuan < 0) cls = 'chg-down';
+    } else if (String(netText).startsWith('-')) {
+      cls = 'chg-down';
+    } else if (String(netText).startsWith('+')) {
+      cls = 'chg-up';
+    }
+
+    const safeText = String(netText).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const safeTitle = String(title).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\"/g, '&quot;');
+    return `<span class="chg ${cls}" title="${safeTitle}">${safeText}</span>`;
+  }
+
+  function fmtKlineLamp(item) {
+    const ok = item.kline_ok === true;
+    const dayOk = item.kline_day30_ok === true;
+    const minOk = item.kline_min_ok === true;
+    const title = `日K(>=30)：${dayOk ? '是' : '否'}；分钟K(今日)：${minOk ? '是' : '否'}`;
+    const safeTitle = String(title).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\"/g, '&quot;');
+    return `<span class="lamp ${ok ? 'ok' : 'bad'}" title="${safeTitle}"></span>`;
+  }
+
+  async function loadPositions() {
+    const res = await fetch('/api/positions');
+    const data = await res.json();
+    document.getElementById('totalMV').textContent = fmtNum(data.total_market_value);
+    document.getElementById('totalCV').textContent = fmtNum(data.total_cost_value);
+    document.getElementById('totalTodayPNL').textContent = fmtNum(data.total_today_pnl);
+    document.getElementById('totalPNL').textContent = fmtNum(data.total_pnl);
+    document.getElementById('totalPNLPct').textContent = fmtPct(data.total_pnl_pct);
+
+    const tbody = document.getElementById('positions');
+    tbody.innerHTML = '';
+    (data.positions || []).forEach(item => {
+      const tr = document.createElement('tr');
+      const target = (item.target_sell_price === null || item.target_sell_price === undefined) ? '-' : item.target_sell_price;
+      const planned = item.planned_sell_time ?? '-';
+      const planText = item.sell_plan ?? '-';
+      const planTitle = String(planText).replace(/\"/g, '&quot;');
+      tr.innerHTML = `
+        <td>${item.code}</td>
+        <td>${item.name ?? '-'}</td>
+        <td class="num">${item.quantity ?? '-'}</td>
+        <td class="num">${item.avg_cost ?? '-'}</td>
+        <td class="num">${fmtKlineLamp(item)}</td>
+        <td class="num">${fmtMainFund(item)}</td>
+        <td class="num">${item.price ?? '-'}</td>
+        <td class="num chg ${clsBySign(item.today_change_pct)}">${fmtPct(item.today_change_pct)}</td>
+        <td class="num">${fmtNum(item.market_value)}</td>
+        <td class="num chg ${clsBySign(item.pnl)}">${fmtNum(item.pnl)}</td>
+        <td class="num chg ${clsBySign(item.pnl_pct)}">${fmtPct(item.pnl_pct)}</td>
+        <td class="num">${fmtPct(item.position_weight)}</td>
+        <td style="max-width:260px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="${planTitle}">${planText}</td>
+        <td class="num">${target}</td>
+        <td>${planned}</td>
+        <td>${item.status ?? '-'}</td>
+        <td>
+          <button class="act sm ghost" onclick="sell('${item.code}', ${item.price ?? 'null'})">卖出</button>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    const tbodyCleared = document.getElementById('clearedPositions');
+    tbodyCleared.innerHTML = '';
+    (data.cleared || []).forEach(item => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+            <td>${item.code}</td>
+            <td>${item.name || '-'}</td>
+            <td class="num">${fmtNum(item.sell_price)}</td>
+            <td>${item.last_sell_time || '-'}</td>
+            <td class="num">${item.price || '-'}</td>
+            <td class="num chg ${clsBySign(item.cleared_change_pct)}">${fmtPct(item.cleared_change_pct)}</td>
+            <td class="num chg ${clsBySign(item.pnl)}">${fmtNum(item.pnl)}</td>
+            <td>
+                <button class="act sm primary" onclick="buy('${item.code}', ${item.price ?? 'null'})">买入</button>
+                <button class="act sm danger" onclick="alert('暂不支持删除清仓记录')">删除</button>
+            </td>
+        `;
+      tbodyCleared.appendChild(tr);
+    });
+  }
+
+  async function buy(code, price) {
+    const defaultPrice = (price === null || price === undefined) ? '' : String(price);
+    const inputPrice = prompt('请输入买入价格（默认现价）', defaultPrice);
+    if (inputPrice === null) return;
+
+    const qty = prompt('请输入买入数量（股）', '100');
+    if (qty === null || qty === '') return;
+
+    // Optional: Strategy selection? Keeping it simple for now, standard buy.
+
+    const res = await fetch('/api/buy', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        code,
+        quantity: Number(qty),
+        price: Number(inputPrice),
+        strategy_type: "" // Default standard
+      })
+    });
+
+    if (!res.ok) {
+      alert('买入失败: ' + (await res.text()));
+    } else {
+      alert('已记录买入');
+      await loadPositions();
+    }
+  }
+
+  async function sell(code, price) {
+    const defaultPrice = (price === null || price === undefined) ? '' : String(price);
+    const inputPrice = prompt('请输入卖出价格（默认现价）', defaultPrice);
+    if (inputPrice === null) return;
+    const qty = prompt('请输入卖出数量（股）');
+    if (qty === null || qty === '') return;
+    const res = await fetch('/api/sell', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code, quantity: Number(qty), price: Number(inputPrice) })
+    });
+    if (!res.ok) {
+      alert('卖出失败');
+    } else {
+      alert('已记录卖出');
+    }
+    await loadPositions();
+  }
+
+  async function refreshPageData() {
+    await loadPositions();
+  }
+
+  loadPositions();
+  setInterval(loadPositions, 10000);
+</script>
+{% endblock %}

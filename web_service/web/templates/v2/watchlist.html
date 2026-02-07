@@ -1,0 +1,427 @@
+{% extends "v2/_base.html" %}
+
+{% block title %}自选监控 - StockM Pro{% endblock %}
+
+{% block content %}
+<!-- Control Bar -->
+<div class="glass-card" style="margin-bottom: 24px;">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h2 style="margin:0; font-size:18px;">自选股管理 (Watchlist)</h2>
+        <div style="display:flex; gap:12px;">
+            <div
+                style="background:var(--bg-body); padding:4px; border-radius:8px; display:flex; border:1px solid var(--border);">
+                <input type="text" id="addInput" placeholder="代码/名称 (e.g. 600519)"
+                    style="border:none; padding:8px; outline:none; background:transparent; font-size:13px; color:var(--text-primary); width:150px;">
+                <input type="text" id="addGroup" placeholder="分组" list="groupList"
+                    style="border:none; border-left:1px solid var(--border); padding:8px; outline:none; background:transparent; font-size:13px; color:var(--text-primary); width:80px;">
+                <button onclick="handleAdd()"
+                    style="background:var(--accent); color:white; border:none; border-radius:6px; padding:0 12px; font-weight:600; cursor:pointer;">
+                    <i class="fa-solid fa-plus"></i>
+                </button>
+            </div>
+            <datalist id="groupList"></datalist>
+        </div>
+    </div>
+
+    <!-- Group Tabs -->
+    <div id="groupTabs" style="display:flex; gap:8px; margin-top:20px; overflow-x:auto; padding-bottom:4px;">
+        <!-- Injected by JS -->
+    </div>
+
+    <!-- Group Manage -->
+    <div style="display:flex; gap:10px; align-items:center; margin-top:12px; flex-wrap:wrap;">
+        <div style="display:flex; gap:8px; align-items:center;">
+            <input id="newGroupName" type="text" placeholder="新建分组名"
+                style="border:1px solid var(--border); background:var(--bg-body); color:var(--text-primary); padding:8px; border-radius:8px; font-size:13px; width:140px;">
+            <button class="btn primary" style="padding:6px 10px;" onclick="createGroup()">创建分组</button>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center;">
+            <select id="deleteGroupSelect"
+                style="border:1px solid var(--border); background:var(--bg-body); color:var(--text-primary); padding:8px; border-radius:8px; font-size:13px; width:160px;">
+                <option value="">选择要删除的分组…</option>
+            </select>
+            <button class="btn" style="padding:6px 10px; background:var(--danger);" onclick="deleteSelectedGroup()">删除分组</button>
+        </div>
+    </div>
+</div>
+
+<!-- Main Table -->
+<div class="glass-card">
+    <div style="overflow-x:auto;">
+        <table class="modern-table">
+            <thead>
+                <tr>
+                    <th>代码/名称</th>
+                    <th>分组</th>
+                    <th class="num">现价</th>
+                    <th class="num">涨跌幅</th>
+                    <th class="num">5日涨跌</th>
+                    <th class="num">主力资金</th>
+                    <th class="num">RSI(6)</th>
+                    <th>状态检查</th>
+                    <th>AI建议</th>
+                    <th style="text-align:right;">操作</th>
+                </tr>
+            </thead>
+            <tbody id="watchTable">
+                <tr>
+                    <td colspan="10" style="text-align:center; padding:40px; color:var(--text-muted);">加载中...</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Trade Modal (Simple Overlay) -->
+<div id="tradeModal"
+    style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:1000; justify-content:center; align-items:center;">
+    <div class="glass-card" style="width:320px; background:var(--bg-card); box-shadow:var(--shadow-lg);">
+        <h3 style="margin-top:0;">快速买入</h3>
+        <div style="margin-bottom:12px;">
+            <label style="display:block; font-size:12px; color:var(--text-muted); margin-bottom:4px;">股票代码</label>
+            <input id="tradeCode" disabled
+                style="width:100%; padding:8px; border:1px solid var(--border); border-radius:6px; background:var(--bg-body); color:var(--text-secondary);">
+        </div>
+        <div style="margin-bottom:12px;">
+            <label style="display:block; font-size:12px; color:var(--text-muted); margin-bottom:4px;">买入价格 (成本)</label>
+            <input type="number" id="tradePrice" step="0.01"
+                style="width:100%; padding:8px; border:1px solid var(--border); border-radius:6px;">
+        </div>
+        <div style="margin-bottom:20px;">
+            <label style="display:block; font-size:12px; color:var(--text-muted); margin-bottom:4px;">数量</label>
+            <input type="number" id="tradeQty" step="100" value="100"
+                style="width:100%; padding:8px; border:1px solid var(--border); border-radius:6px;">
+        </div>
+        <div style="display:flex; gap:12px;">
+            <button onclick="closeTradeModal()" class="btn" style="flex:1;">取消</button>
+            <button onclick="submitTrade()" class="btn primary" style="flex:1;">确认买入</button>
+        </div>
+    </div>
+</div>
+
+<!-- Group Edit Modal -->
+<div id="groupModal"
+    style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:1000; justify-content:center; align-items:center;">
+    <div class="glass-card" style="width:400px; background:var(--bg-card); padding:24px;">
+        <h3 style="margin-top:0;">修改分组</h3>
+        <input id="editGroupCode" type="hidden">
+        
+        <!-- 快速选择现有分组 -->
+        <div style="margin-bottom:16px;">
+            <label style="display:block; margin-bottom:8px; font-weight:600; color:var(--text);">快速选择:</label>
+            <div id="groupChips" style="display:flex; flex-wrap:wrap; gap:8px;"></div>
+        </div>
+        
+        <!-- 或输入新分组名 -->
+        <div style="margin-bottom:16px;">
+            <label style="display:block; margin-bottom:8px; font-weight:600; color:var(--text);">或输入新分组:</label>
+            <input id="editGroupInput" placeholder="输入新分组名称"
+                style="width:100%; padding:8px; border:1px solid var(--border); border-radius:6px; box-sizing:border-box;">
+        </div>
+        
+        <div style="display:flex; gap:12px;">
+            <button onclick="document.getElementById('groupModal').style.display='none'" class="btn"
+                style="flex:1;">取消</button>
+            <button onclick="saveGroupEdit()" class="btn primary" style="flex:1;">保存</button>
+        </div>
+    </div>
+</div>
+
+<!-- AI Report Modal -->
+<div id="aiModal"
+    style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:1000; justify-content:center; align-items:center;">
+    <div class="glass-card"
+        style="width:800px; max-width:90%; height:80vh; display:flex; flex-direction:column; background:var(--bg-card); position:relative;">
+        <div
+            style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:12px; margin-bottom:12px;">
+            <h3 style="margin:0;" id="aiModalTitle">AI Report</h3>
+            <div style="display:flex; gap:12px;">
+                <button class="btn primary" id="aiRefreshBtn" style="font-size:12px; padding:4px 8px;">Refresh
+                    AI</button>
+                <button onclick="document.getElementById('aiModal').style.display='none'" class="btn"><i
+                        class="fa-solid fa-times"></i></button>
+            </div>
+        </div>
+        <div style="flex:1; overflow-y:auto; font-size:14px; line-height:1.6;" id="aiModalContent">
+            <!-- Markdown content -->
+        </div>
+        <div style="font-size:12px; color:var(--text-muted); margin-top:12px; border-top:1px solid var(--border); padding-top:8px;"
+            id="aiModalFooter"></div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    let allData = [];
+    let allGroups = [];
+    let currentGroup = '全部';
+    let groups = new Set();
+
+    function fmtNum(v) { return (v === null || v === undefined) ? '-' : Number(v).toFixed(2); }
+    function fmtPct(v) {
+        if (v === null || v === undefined) return '-';
+        const n = Number(v);
+        return (n > 0 ? '+' : '') + n.toFixed(2) + '%';
+    }
+    function getCls(v) { return v > 0 ? 'chg-up' : (v < 0 ? 'chg-down' : 'chg-flat'); }
+
+    async function loadData() {
+        // 兼容旧代码调用，实际只加载核心数据
+        await loadWatchlist();
+        // 首次加载时也加载分组，后续不再轮询分组
+        if (allGroups.length === 0) {
+            await loadGroups();
+        }
+    }
+
+    async function loadWatchlist() {
+        try {
+            const res = await fetch('/api/watchlist');
+            allData = await res.json();
+            // 数据一到，立即渲染表格，不等待其他
+            render();
+
+            // 如果分组数据还没加载完，render() 会使用默认分组或全部
+            // 等 loadGroups 完成后会再次 render 更新分组标签
+        } catch (e) {
+            console.error("Failed to load watchlist:", e);
+        }
+    }
+
+    async function loadGroups() {
+        try {
+            const res = await fetch('/api/groups');
+            allGroups = await res.json();
+            processGroups();
+            // 分组加载完后，重新渲染一次以更新分组筛选器状态
+            render();
+        } catch (e) {
+            console.error("Failed to load groups:", e);
+        }
+    }
+
+    function processGroups() {
+        // 使用所有分组（不包含空分组；空分组表示“无分组”，只在“全部”里）
+        groups = new Set(['全部']);
+
+        // 添加所有已定义的分组
+        allGroups.forEach(g => {
+            groups.add(g);
+        });
+
+        // 确保当前数据中的分组也被包含（防止遗漏）
+        allData.forEach(item => {
+            if (item.group_name) {
+                groups.add(item.group_name);
+            }
+        });
+
+        // Update Datalist
+        const dl = document.getElementById('groupList');
+        if (dl) {
+            dl.innerHTML = '';
+            groups.forEach(g => {
+                if (g !== '全部') {
+                    const op = document.createElement('option');
+                    op.value = g;
+                    dl.appendChild(op);
+                }
+            });
+        }
+
+        // Update delete group select
+        const delSel = document.getElementById('deleteGroupSelect');
+        if (delSel) {
+            delSel.innerHTML = '<option value="">选择要删除的分组…</option>';
+            Array.from(groups).sort().forEach(g => {
+                if (g === '全部') return;
+                const op = document.createElement('option');
+                op.value = g;
+                op.textContent = g;
+                delSel.appendChild(op);
+            });
+        }
+
+        // Render Tabs
+        const tabs = document.getElementById('groupTabs');
+        if (tabs) {
+            tabs.innerHTML = '';
+            Array.from(groups).sort().forEach(g => {
+                const btn = document.createElement('button');
+                btn.className = `btn ${g === currentGroup ? 'primary' : ''}`;
+                btn.textContent = g;
+                btn.style.borderRadius = '20px';
+                btn.style.fontSize = '12px';
+                btn.onclick = () => {
+                    currentGroup = g;
+                    processGroups(); // refresh tabs active state
+                    render();
+                };
+                tabs.appendChild(btn);
+            });
+        }
+    }
+
+    function render() {
+        // 渲染表格数据
+        const tbody = document.getElementById('watchTable');
+        if (!tbody) return;
+
+        // 过滤数据
+        const filtered = currentGroup === '全部'
+            ? allData
+            : allData.filter(item => (item.group_name || '') === currentGroup);
+
+        if (!filtered || filtered.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="10" style="text-align:center; padding:40px; color:var(--text-muted);">暂无数据</td></tr>';
+            return;
+        }
+
+        // 渲染行
+        tbody.innerHTML = filtered.map(item => {
+            const priceClass = getCls(item.change_pct);
+            const rsiClass = item.rsi > 70 ? 'chg-up' : (item.rsi < 30 ? 'chg-down' : '');
+            
+            return `
+                <tr>
+                    <td>
+                        <div style="font-weight:600;">${item.code}</div>
+                        <div style="font-size:12px; color:var(--text-muted);">${item.name}</div>
+                    </td>
+                    <td><span class="badge">${item.group_name || '-'}</span></td>
+                    <td class="num ${priceClass}">${fmtNum(item.price)}</td>
+                    <td class="num ${priceClass}">${fmtPct(item.change_pct)}</td>
+                    <td class="num ${getCls(item.change_5d_pct)}">${fmtPct(item.change_5d_pct)}</td>
+                    <td class="num" style="font-size:11px;">${item.main_fund_net_text || '-'}</td>
+                    <td class="num ${rsiClass}">${fmtNum(item.rsi)}</td>
+                    <td>
+                        ${item.kline_ok ? '<span class="badge" style="background:var(--success);">✓ 就绪</span>' : '<span class="badge" style="background:var(--warning);">⏳ 加载中</span>'}
+                    </td>
+                    <td style="max-width:200px;">
+                        <div style="font-size:12px; color:var(--text-muted);">${item.advice || '-'}</div>
+                        <div style="font-size:11px; margin-top:4px;">
+                            <span class="badge ${item.analysis_decision === '买入' ? 'badge-success' : (item.analysis_decision === '卖出' ? 'badge-danger' : 'badge-warning')}">${item.analysis_decision || '观望'}</span>
+                        </div>
+                    </td>
+                    <td style="text-align:right;">
+                        <button onclick="viewDetail('${item.code}')" class="btn" style="font-size:12px; padding:4px 8px;">详情</button>
+                        <button onclick="removeStock('${item.code}')" class="btn" style="font-size:12px; padding:4px 8px; background:var(--danger);">删除</button>
+                    </td>
+                </tr>
+            `;
+        }).join('');
+    }
+
+    // 初始化：只加载一次
+    (async function init() {
+        console.log('[INIT] 开始加载数据...');
+        await loadWatchlist();
+        await loadGroups();
+        console.log('[INIT] 数据加载完成');
+    })();
+
+    // 禁用自动刷新，避免重复请求
+    // 如需刷新，用户可以手动刷新页面
+
+    // 添加股票
+    async function handleAdd() {
+        const input = document.getElementById('addInput');
+        const groupInput = document.getElementById('addGroup');
+        const keyword = input.value.trim();
+        const group = groupInput.value.trim();
+
+        if (!keyword) {
+            alert('请输入股票代码或名称');
+            return;
+        }
+
+        try {
+            const res = await fetch('/api/watchlist', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ keyword, group_name: group })
+            });
+
+            if (res.ok) {
+                input.value = '';
+                groupInput.value = '';
+                await loadWatchlist();
+                await loadGroups();
+            } else {
+                alert('添加失败');
+            }
+        } catch (e) {
+            console.error(e);
+            alert('添加失败');
+        }
+    }
+
+    // 查看详情
+    function viewDetail(code) {
+        window.location.href = `/analyze/${code}`;
+    }
+
+    async function createGroup() {
+        const name = (document.getElementById('newGroupName').value || '').trim();
+        if (!name) { alert('请输入分组名'); return; }
+        try {
+            const res = await fetch('/api/watchlist', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ keyword: '', group_name: name })
+            });
+            if (res.ok) {
+                document.getElementById('newGroupName').value = '';
+                await loadGroups();
+                alert('分组已创建');
+            } else {
+                alert('创建失败');
+            }
+        } catch (e) {
+            console.error(e);
+            alert('创建失败');
+        }
+    }
+
+    async function deleteSelectedGroup() {
+        const sel = document.getElementById('deleteGroupSelect');
+        const name = (sel && sel.value) ? sel.value : '';
+        if (!name) { alert('请选择分组'); return; }
+        if (!confirm(`确定删除分组「${name}」？删除后该组股票会变为无分组（仅显示在“全部”）。`)) return;
+        try {
+            const res = await fetch(`/api/groups/${encodeURIComponent(name)}`, { method: 'DELETE' });
+            if (res.ok) {
+                currentGroup = '全部';
+                await loadWatchlist();
+                await loadGroups();
+                alert('分组已删除');
+            } else {
+                alert('删除失败');
+            }
+        } catch (e) {
+            console.error(e);
+            alert('删除失败');
+        }
+    }
+
+    // 删除股票
+    async function removeStock(code) {
+        if (!confirm(`确定删除 ${code}？`)) return;
+
+        try {
+            const res = await fetch(`/api/watchlist/${code}`, { method: 'DELETE' });
+            if (res.ok) {
+                await loadWatchlist();
+            } else {
+                alert('删除失败');
+            }
+        } catch (e) {
+            console.error(e);
+            alert('删除失败');
+        }
+    }
+
+</script>
+{% endblock %}

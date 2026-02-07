@@ -1,0 +1,186 @@
+{% extends "v2/_base.html" %}
+
+{% block title %}策略信号 - StockM Pro{% endblock %}
+
+{% block content %}
+<div class="glass-card"
+    style="margin-bottom:30px; background:linear-gradient(90deg, rgba(56, 189, 248, 0.1), rgba(139, 92, 246, 0.1)); border:1px solid rgba(56, 189, 248, 0.2);">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+        <div>
+            <h2 style="margin:0 0 8px 0;">网格交易战法监控</h2>
+            <div style="color:var(--text-secondary); font-size:14px;">系统每10分钟自动扫描持仓，计算最新买点和实时状态</div>
+        </div>
+        <div style="text-align:right;">
+            <div class="label" style="font-size:12px; color:var(--text-muted); margin-bottom:4px;">自动刷新倒计时</div>
+            <div class="value" id="timer"
+                style="font-family:monospace; font-size:20px; font-weight:600; color:var(--accent);">00:00</div>
+        </div>
+    </div>
+</div>
+
+<div class="grid-layout" id="gridContainer">
+    <!-- Cards injected here -->
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const REFRESH_SEC = 600;
+    let countdown = REFRESH_SEC;
+
+    function fmtNum(v) { return Number(v).toFixed(2); }
+    function fmtPct(v) { return Number(v).toFixed(2) + '%'; }
+    function getCls(v) {
+        if (v > 0) return 'chg-up';
+        if (v < 0) return 'chg-down';
+        return '';
+    }
+
+    async function loadStrategies() {
+        // Reset countdown
+        countdown = REFRESH_SEC;
+
+        try {
+            const res = await fetch('/api/signals');
+            const json = await res.json();
+            const list = json.strategies || [];
+
+            const container = document.getElementById('gridContainer');
+            container.innerHTML = '';
+
+            list.forEach(item => {
+                const el = document.createElement('div');
+                el.className = 'glass-card strategy-card';
+                // Customize: White Card
+                el.style.padding = '20px';
+
+                el.innerHTML = `
+                    <div class="strategy-head">
+                        <div>
+                            <div class="strategy-name" style="font-size:20px;">${item.name}</div>
+                            <div class="strategy-code">${item.code}</div>
+                        </div>
+                        <div style="text-align:right;">
+                            <div style="font-size:20px; font-weight:700;" class="${getCls(item.change_pct)}">
+                                ${fmtPct(item.change_pct)}
+                            </div>
+                            <div style="font-size:12px; color:var(--text-muted);">现价: ${fmtNum(item.current_price)}</div>
+                        </div>
+                    </div>
+                    
+                    <div class="strategy-grid-info" style="background:#e2e8f0; color:#475569; padding:15px; border-radius:8px; display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:15px; border:none;">
+                        <div class="grid-param">
+                            <span style="color:#64748b; font-size:12px;">网格上沿</span>
+                            <span style="color:#1e293b; font-size:16px; font-weight:600;">${fmtNum(item.upper)}</span>
+                        </div>
+                        <div class="grid-param">
+                            <span style="color:#64748b; font-size:12px;">网格下沿</span>
+                            <span style="color:#1e293b; font-size:16px; font-weight:600;">${fmtNum(item.lower)}</span>
+                        </div>
+                        <div class="grid-param" style="grid-column:1 / -1; border-top:1px solid rgba(0,0,0,0.05); padding-top:10px; margin-top:5px; display:flex; justify-content:space-between; align-items:center;">
+                            <span style="color:#64748b; font-size:12px;">步长</span>
+                            <span style="color:#1e293b; font-size:16px; font-weight:600;">
+                                ${fmtNum(item.step)} 
+                                <span style="font-size:12px; color:#64748b; font-weight:400; margin-left:4px;">
+                                    (${(item.current_price > 0 ? (item.step / item.current_price * 100).toFixed(2) : '0.00')}%)
+                                </span>
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <!-- 价格进度条 -->
+                    <div class="price-range" style="background:#f1f5f9; border-radius:12px; padding:20px; margin-top:15px;">
+                        <!-- 标签行 -->
+                        <div style="display:flex; justify-content:space-between; margin-bottom:12px; font-size:13px; color:#64748b;">
+                            <div>
+                                <span style="color:#059669; font-weight:600;">买入点</span>
+                                <div style="font-size:16px; font-weight:700; color:#059669; margin-top:4px;">${fmtNum(item.next_buy)}</div>
+                            </div>
+                            <div style="text-align:right;">
+                                <span style="color:#dc2626; font-weight:600;">卖出点</span>
+                                <div style="font-size:16px; font-weight:700; color:#dc2626; margin-top:4px;">${fmtNum(item.next_sell || (item.current_price + item.step))}</div>
+                            </div>
+                        </div>
+                        
+                        <!-- 进度条 -->
+                        <div style="position:relative; height:40px; background:linear-gradient(to right, #ecfdf5 0%, #f1f5f9 50%, #fef2f2 100%); border-radius:20px; border:2px solid #cbd5e1; overflow:visible;">
+                            <!-- 刻度线 (30等分) -->
+                            ${(() => {
+                        let ticks = '';
+                        for (let i = 1; i < 30; i++) {
+                            const pos = (i / 30) * 100;
+                            const isMajor = i % 5 === 0; // 每5格一个主刻度
+                            const height = isMajor ? '60%' : '40%';
+                            const opacity = isMajor ? '0.4' : '0.2';
+                            ticks += `<div style="position:absolute; left:${pos}%; top:50%; transform:translateY(-50%); width:1px; height:${height}; background:rgba(0,0,0,${opacity});"></div>`;
+                        }
+                        return ticks;
+                    })()}
+                            
+                            <!-- 当前价格指示器 -->
+                            ${(() => {
+                        // 进度条范围: 下一个买入点 到 下一个卖出点
+                        const buyPrice = item.next_buy;
+                        const sellPrice = item.next_sell || (item.current_price + item.step);
+                        const currentPrice = item.current_price;
+                        const range = sellPrice - buyPrice;
+                        let percentage = 50; // 默认中间
+
+                        if (range > 0) {
+                            percentage = ((currentPrice - buyPrice) / range) * 100;
+                            // 限制在 0-100% 范围内
+                            percentage = Math.max(0, Math.min(100, percentage));
+                        }
+
+                        return `
+                                    <div style="position:absolute; left:${percentage}%; top:50%; transform:translate(-50%, -50%); z-index:10;">
+                                        <div style="background:#2563eb; color:white; padding:6px 12px; border-radius:20px; font-weight:700; font-size:14px; white-space:nowrap; box-shadow:0 4px 6px rgba(0,0,0,0.1);">
+                                            ${fmtNum(currentPrice)}
+                                        </div>
+                                        <div style="width:0; height:0; border-left:6px solid transparent; border-right:6px solid transparent; border-top:6px solid #2563eb; margin:0 auto;"></div>
+                                    </div>
+                                `;
+                    })()}
+                        </div>
+                        
+                        <!-- 提示文字 -->
+                        <div style="text-align:center; margin-top:12px; font-size:12px; color:#64748b;">
+                            ${(() => {
+                        const buyPrice = item.next_buy;
+                        const sellPrice = item.next_sell || (item.current_price + item.step);
+                        const currentPrice = item.current_price;
+                        const toBuy = Math.abs(currentPrice - buyPrice);
+                        const toSell = Math.abs(sellPrice - currentPrice);
+
+                        if (toBuy < toSell) {
+                            return `<span style="color:#059669; font-weight:600;">距离买入点 ${fmtNum(toBuy)} 元</span>`;
+                        } else {
+                            return `<span style="color:#dc2626; font-weight:600;">距离卖出点 ${fmtNum(toSell)} 元</span>`;
+                        }
+                    })()}
+                        </div>
+                    </div>
+                `;
+                container.appendChild(el);
+            });
+
+        } catch (e) {
+            console.error(e);
+        }
+    }
+
+    // Timer
+    setInterval(() => {
+        countdown--;
+        if (countdown < 0) {
+            loadStrategies();
+            countdown = REFRESH_SEC;
+        }
+        const m = Math.floor(countdown / 60).toString().padStart(2, '0');
+        const s = (countdown % 60).toString().padStart(2, '0');
+        document.getElementById('timer').innerText = `${m}:${s}`;
+    }, 1000);
+
+    loadStrategies();
+</script>
+{% endblock %}

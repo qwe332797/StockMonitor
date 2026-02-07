@@ -1,0 +1,93 @@
+{% extends "_base.html" %}
+
+{% block title %}网格上下沿 - 个人股票量化监控系统{% endblock %}
+
+{% block content %}
+<div class="grid">
+  <div class="card">
+    <div class="head">
+      <div>
+        <div class="h">网格上下沿（30日箱体 + ATR补偿）</div>
+        <div class="sub">输入股票代码与 k（建议 1.0-2.0），自动计算网格区间与波动分类。</div>
+      </div>
+      <div class="sub">公式：Upper = HH30 + k*ATR20；Lower = LL30 - k*ATR20</div>
+    </div>
+    <div class="body">
+      <div class="row">
+        <input id="code" placeholder="股票代码，例如 002050 / sh600000" style="flex:1;min-width:260px" />
+        <input id="k" placeholder="k (默认 1.5)" value="1.5" style="width:140px;min-width:140px" />
+        <button class="act primary" onclick="calcGrid()">计算</button>
+      </div>
+      <div class="row" style="margin-top:10px;">
+        <span class="pill">30日最高：<b id="hh30">-</b></span>
+        <span class="pill">30日最低：<b id="ll30">-</b></span>
+        <span class="pill">ATR20：<b id="atr20">-</b></span>
+        <span class="pill">ATR/Price：<b id="atrRatio">-</b></span>
+      </div>
+      <div class="row" style="margin-top:10px;">
+        <span class="pill">波动类型：<b id="volType">-</b></span>
+        <span class="pill">建议k：<b id="kSuggest">-</b></span>
+      </div>
+      <div class="row" style="margin-top:10px;">
+        <span class="pill">网格下沿：<b id="lower" style="font-size:16px;">-</b></span>
+        <span class="pill">网格上沿：<b id="upper" style="font-size:16px;">-</b></span>
+      </div>
+      <div id="err" class="sub" style="margin-top:10px;color:#dc2626;"></div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function fmt(v, digits=4) {
+    const n = (v === null || v === undefined) ? null : Number(v);
+    if (n === null || Number.isNaN(n)) return '-';
+    return n.toFixed(digits);
+  }
+
+  function fmtRatio(v) {
+    const n = (v === null || v === undefined) ? null : Number(v);
+    if (n === null || Number.isNaN(n)) return '-';
+    return (n * 100).toFixed(2) + '%';
+  }
+
+  function setText(id, v) {
+    const el = document.getElementById(id);
+    if (el) el.textContent = v;
+  }
+
+  async function calcGrid() {
+    setText('err', '');
+    const code = (document.getElementById('code').value || '').trim();
+    const k = (document.getElementById('k').value || '').trim();
+    if (!code) {
+      setText('err', '请输入股票代码');
+      return;
+    }
+
+    let url = `/api/grid/bounds?code=${encodeURIComponent(code)}`;
+    if (k) url += `&k=${encodeURIComponent(k)}`;
+
+    try {
+      const res = await fetch(url);
+      const data = await res.json();
+      if (!res.ok) {
+        setText('err', data.detail || '计算失败');
+        return;
+      }
+
+      setText('hh30', fmt(data.max_high_30));
+      setText('ll30', fmt(data.min_low_30));
+      setText('atr20', fmt(data.atr_20));
+      setText('atrRatio', fmtRatio(data.atr_ratio));
+      setText('volType', data.vol_type ?? '-');
+      setText('kSuggest', (data.k_suggest === null || data.k_suggest === undefined) ? '-' : String(data.k_suggest));
+      setText('lower', fmt(data.lower));
+      setText('upper', fmt(data.upper));
+    } catch (e) {
+      setText('err', '请求失败，请查看后端日志');
+    }
+  }
+</script>
+{% endblock %}

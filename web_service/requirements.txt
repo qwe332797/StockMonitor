@@ -1,0 +1,12 @@
+﻿fastapi
+uvicorn
+requests
+curl-cffi
+jinja2
+tzdata
+markdown2
+pymysql
+numpy==1.26.2
+pandas==2.1.4
+akshare==1.18.22
+backports.zoneinfo; python_version < "3.9"

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="zh">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}StockM{% endblock %}</title>
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/static/css/modern.css">
+    {% block head %}{% endblock %}
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <nav class="sidebar">
+            <div class="logo">
+                <i class="fa-solid fa-layer-group" style="margin-right:10px;"></i>StockM
+            </div>
+
+            <a href="/" class="nav-item {% if active_page == 'watchlist' %}active{% endif %}">
+                <i class="fa-solid fa-list-ul"></i> 自选监控
+            </a>
+            <a href="/positions" class="nav-item {% if active_page == 'index' %}active{% endif %}">
+                <i class="fa-solid fa-chart-pie"></i> 持仓概览
+            </a>
+            <a href="/signals" class="nav-item {% if active_page == 'signals' %}active{% endif %}">
+                <i class="fa-solid fa-wave-square"></i> 策略信号
+            </a>
+            <a href="/activity" class="nav-item {% if active_page == 'activity' %}active{% endif %}">
+                <i class="fa-solid fa-bolt"></i> 异动监控
+            </a>
+
+            <div style="margin-top:auto; padding-top:20px; border-top:1px solid var(--border);">
+                <div class="nav-item" style="cursor:default; opacity:0.6;">
+                    <i class="fa-solid fa-server"></i> <span id="syncStatus">--:--</span>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            {% block content %}
+            {% endblock %}
+        </main>
+    </div>
+
+    <script>
+        // Global scripts for sync status or layout
+    </script>
+    {% block scripts %}{% endblock %}
+</body>
+
+</html>

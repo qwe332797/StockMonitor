@@ -1,0 +1,138 @@
+{% extends "v2/_base.html" %}
+
+{% block title %}详情 - {{ name }}{% endblock %}
+
+{% block content %}
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+  <div>
+    <div style="font-size:12px; color:var(--text-muted); margin-bottom:6px;">
+      <a href="/" style="color:var(--text-muted); text-decoration:none;">自选监控</a>
+      <span style="opacity:0.6;"> / </span>
+      <span>详情</span>
+    </div>
+    <h2 style="margin:0; font-size:18px; color:var(--text-primary);">
+      {{ name }} <span style="font-family:monospace; font-size:14px; color:var(--text-muted);">{{ code }}</span>
+    </h2>
+  </div>
+  <div style="display:flex; gap:10px; align-items:center;">
+    <i class="fa-solid fa-sync fa-spin" id="loadingIcon" style="display:none; color:var(--text-muted);"></i>
+    <button class="btn" onclick="history.back()">返回</button>
+    <button class="btn primary" onclick="refreshAI()">刷新 AI</button>
+  </div>
+</div>
+
+<div class="glass-card" style="margin-bottom:16px;">
+  <div style="display:flex; justify-content:space-between; align-items:center;">
+    <h3 style="margin:0; font-size:15px;">程序分析</h3>
+    <div id="decisionPill" class="badge" style="display:none;"></div>
+  </div>
+  <div style="margin-top:10px; display:flex; gap:14px; flex-wrap:wrap;">
+    <div style="font-size:12px; color:var(--text-muted);">评分：<span id="scoreText" style="color:var(--text-primary); font-weight:600;">--</span></div>
+    <div style="font-size:12px; color:var(--text-muted);">结论：<span id="decisionText" style="color:var(--text-primary); font-weight:600;">--</span></div>
+  </div>
+  <div id="analysisText" style="margin-top:12px; white-space:pre-wrap; font-family:var(--font-mono); font-size:12px; line-height:1.65; color:var(--text-secondary);"></div>
+</div>
+
+<div class="glass-card">
+  <div style="display:flex; justify-content:space-between; align-items:center;">
+    <h3 style="margin:0; font-size:15px;">AI 分析</h3>
+    <div style="font-size:12px; color:var(--text-muted);" id="aiMeta">--</div>
+  </div>
+  <div id="aiStatus" style="margin-top:10px; font-size:12px; color:var(--text-muted);"></div>
+  <div id="aiReport" style="margin-top:12px; color:var(--text-secondary); line-height:1.7;"></div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const CODE = {{ code|tojson }};
+
+  function setLoading(on) {
+    document.getElementById('loadingIcon').style.display = on ? 'inline-block' : 'none';
+  }
+
+  function setDecisionPill(text) {
+    const el = document.getElementById('decisionPill');
+    if (!text) { el.style.display = 'none'; return; }
+    el.style.display = 'inline-flex';
+    el.textContent = text;
+    // 简单映射颜色
+    const t = String(text);
+    if (t.includes('买') || t.toUpperCase().includes('BUY')) el.className = 'badge hold';
+    else if (t.includes('卖') || t.toUpperCase().includes('SELL')) el.className = 'badge sold';
+    else el.className = 'badge';
+  }
+
+  function safeText(v) {
+    if (v === null || v === undefined) return '';
+    return String(v);
+  }
+
+  async function loadDetail(forceAI = false) {
+    setLoading(true);
+    try {
+      const url = forceAI ? `/api/analyze/${CODE}?force_ai=1` : `/api/analyze/${CODE}`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(await res.text());
+      const data = await res.json();
+
+      // 程序分析
+      document.getElementById('scoreText').textContent = (data.score === null || data.score === undefined) ? '--' : String(data.score);
+      document.getElementById('decisionText').textContent = safeText(data.decision) || '--';
+      setDecisionPill(data.decision);
+      document.getElementById('analysisText').textContent = safeText(data.report) || '';
+
+      // AI 分析
+      const ai = data.ai || {};
+      const enabled = !!ai.enabled;
+      const ok = !!ai.ok;
+      const generating = !!ai.generating;
+      const queued = !!ai.queued;
+      const updatedAt = ai.updated_at || null;
+      const model = ai.model || null;
+      const err = ai.error || null;
+
+      const metaParts = [];
+      if (model) metaParts.push(model);
+      if (updatedAt) metaParts.push(updatedAt);
+      document.getElementById('aiMeta').textContent = metaParts.length ? metaParts.join(' · ') : '--';
+
+      const status = document.getElementById('aiStatus');
+      const report = document.getElementById('aiReport');
+      report.innerHTML = '';
+
+      if (!enabled) {
+        status.textContent = 'AI 未配置或不可用（请检查 AI_BASE_URL / AI_API_KEY 等配置）。';
+        return;
+      }
+
+      if (ok && ai.report_html) {
+        status.textContent = 'AI 报告已生成。';
+        report.innerHTML = ai.report_html;
+        return;
+      }
+
+      if (generating || queued) {
+        status.textContent = 'AI 报告生成中，请稍候（页面会自动刷新）。';
+        if (err) status.textContent += ` 错误：${safeText(err)}`;
+        // 轻量轮询
+        setTimeout(() => loadDetail(false), 1500);
+        return;
+      }
+
+      status.textContent = err ? (`AI 报告暂不可用：${safeText(err)}`) : 'AI 报告暂未生成，可点击“刷新 AI”。';
+    } catch (e) {
+      document.getElementById('aiStatus').textContent = '加载失败：' + safeText(e && e.message ? e.message : e);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  function refreshAI() {
+    loadDetail(true);
+  }
+
+  loadDetail(false);
+</script>
+{% endblock %}
+

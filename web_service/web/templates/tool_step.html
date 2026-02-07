@@ -1,0 +1,83 @@
+{% extends "_base.html" %}
+
+{% block title %}步长计算 - 个人股票量化监控系统{% endblock %}
+
+{% block content %}
+<div class="grid">
+  <div class="card">
+    <div class="head">
+      <div>
+        <div class="h">步长计算（30日寻优 / mini-backtest）</div>
+        <div class="sub">遍历步长区间，统计30日收盘价的“网格穿越次数”，用（成交对数 × step）作为评分，选出最佳步长。</div>
+      </div>
+      <div class="sub">提示：先确保该股日K>=30条（首页点“手动同步”）。</div>
+    </div>
+    <div class="body">
+      <div class="row">
+        <input id="step_code" placeholder="股票代码，例如 002050 / sh600000" style="flex:1;min-width:260px" />
+        <input id="step_start" placeholder="start" value="0.1" style="width:110px;min-width:110px" />
+        <input id="step_end" placeholder="end" value="3.0" style="width:110px;min-width:110px" />
+        <input id="step_inc" placeholder="inc" value="0.1" style="width:110px;min-width:110px" />
+        <button class="act primary" onclick="calcStep()">计算</button>
+      </div>
+      <div class="row" style="margin-top:10px;">
+        <span class="pill">best_step：<b id="best_step">-</b></span>
+        <span class="pill">best_score：<b id="best_score">-</b></span>
+        <span class="pill">pairs：<b id="best_pairs">-</b></span>
+        <span class="pill">transitions：<b id="best_transitions">-</b></span>
+      </div>
+      <div class="row" style="margin-top:10px;">
+        <span class="pill">tested：<b id="tested">-</b></span>
+        <span class="pill">anchor：<b id="anchor">-</b></span>
+        <span class="pill">period：<b id="period">-</b></span>
+      </div>
+      <div id="step_err" class="sub" style="margin-top:10px;color:#dc2626;"></div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function setText(id, v) {
+    const el = document.getElementById(id);
+    if (el) el.textContent = v;
+  }
+
+  async function calcStep() {
+    setText('step_err', '');
+    const code = (document.getElementById('step_code').value || '').trim();
+    const start = (document.getElementById('step_start').value || '').trim();
+    const end = (document.getElementById('step_end').value || '').trim();
+    const inc = (document.getElementById('step_inc').value || '').trim();
+    if (!code) {
+      setText('step_err', '请输入股票代码');
+      return;
+    }
+
+    let url = `/api/grid/step?code=${encodeURIComponent(code)}`;
+    if (start) url += `&start=${encodeURIComponent(start)}`;
+    if (end) url += `&end=${encodeURIComponent(end)}`;
+    if (inc) url += `&inc=${encodeURIComponent(inc)}`;
+
+    try {
+      const res = await fetch(url);
+      const data = await res.json();
+      if (!res.ok) {
+        setText('step_err', data.detail || '计算失败');
+        return;
+      }
+
+      setText('best_step', data.best_step ?? '-');
+      setText('best_score', data.best_score ?? '-');
+      setText('best_pairs', data.best_pairs ?? '-');
+      setText('best_transitions', data.best_transitions ?? '-');
+      setText('tested', data.tested ?? '-');
+      setText('anchor', data.anchor ?? '-');
+      setText('period', data.period ?? '-');
+    } catch (e) {
+      setText('step_err', '请求失败，请查看后端日志');
+    }
+  }
+</script>
+{% endblock %}

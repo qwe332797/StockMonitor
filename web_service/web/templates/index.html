@@ -1,0 +1,529 @@
+{% extends "_base.html" %}
+
+{% block title %}自选监控 - 个人股票量化监控系统{% endblock %}
+
+{% block header_right %}
+<select id="refreshSelect" onchange="setRefresh()">
+  <option value="30">30秒刷新</option>
+  <option value="60">60秒刷新</option>
+</select>
+{% endblock %}
+
+{% block content %}
+<div class="grid">
+  <div class="card">
+    <div class="head">
+      <div>
+        <div class="h">自选管理</div>
+        <div class="sub">支持 股票名称/代码 (e.g. 三花/002050) + 分组</div>
+      </div>
+      <div class="sub">买入入口在自选列表“买入”按钮</div>
+    </div>
+    <div class="body">
+      <div class="row">
+        <input id="keyword" placeholder="输入股票名称或代码" style="flex:1;min-width:200px" />
+        <input id="groupName" placeholder="分组 (默认分组)" list="groupDataList" style="width:150px" />
+        <datalist id="groupDataList"></datalist>
+        <button class="act primary" onclick="addWatchlist()">添加</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="head">
+      <div class="h">自选列表</div>
+      <div class="sub">点击“详情”查看 AI 报告；点击“买入”录入成本与数量并进入持仓</div>
+    </div>
+    <div class="body">
+      <!-- Group Tabs -->
+      <div id="groupTabs" class="row" style="margin-bottom: 12px; gap: 8px; flex-wrap: wrap;"></div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>代码</th>
+              <th>名称</th>
+              <th>分组</th>
+              <th class="num">K线</th>
+              <th class="num">主力净额</th>
+              <th class="num">现价</th>
+              <th class="num">涨跌幅%</th>
+              <th class="num">5日涨跌%</th>
+              <th class="num">RSI(6)</th>
+              <th>量价建议</th>
+              <th>结论</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="list"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 详情弹窗：只展示 AI 报告（可滚动） -->
+<div id="modal" class="modal-backdrop" onclick="closeModal()">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-head">
+      <div id="modalTitle" class="modal-title">AI报告</div>
+      <button class="btn" onclick="closeModal()">关闭</button>
+    </div>
+    <div class="modal-body">
+      <div class="section">
+        <div class="section-head">
+          <div>
+            <div class="section-title">AI报告（每小时更新一次）</div>
+            <div id="aiMeta" class="meta">-</div>
+          </div>
+          <button id="aiForceBtn" class="act sm ghost" onclick="refreshAI()">刷新AI</button>
+        </div>
+        <div class="section-body">
+          <div id="aiHtml" class="md"></div>
+          <pre id="aiText" style="margin:0;"></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 分组设置弹窗 -->
+<div id="groupModal" class="modal-backdrop" onclick="closeGroupModal()">
+  <div class="modal" onclick="event.stopPropagation()" style="max-width: 400px; height: auto;">
+    <div class="modal-head">
+      <div class="modal-title">设置分组 - <span id="groupModalStock"></span></div>
+      <button class="btn" onclick="closeGroupModal()">关闭</button>
+    </div>
+    <div class="modal-body">
+      <div style="margin-bottom: 15px;">
+        <div class="sub" style="margin-bottom: 8px;">快速选择现有分组：</div>
+        <div id="groupListChips" class="row" style="flex-wrap: wrap; gap: 8px;"></div>
+      </div>
+      <div>
+        <div class="sub" style="margin-bottom: 8px;">输入分组名称：</div>
+        <input id="newGroupInput" placeholder="输入新分组或选择上方分组" style="width: 100%; box-sizing: border-box;" />
+      </div>
+      <div class="row" style="justify-content: flex-end; margin-top: 20px;">
+        <button class="act primary" onclick="saveGroupCtx()">保存</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+  let currentGroup = '全部';
+  let allData = [];
+  let allGroups = []; // Stores global group list
+  let editingStockCode = null; // for group editing
+
+  function pctClass(v) {
+    const n = (v === null || v === undefined) ? null : Number(v);
+    if (n === null || Number.isNaN(n)) return 'chg-flat';
+    if (n > 0) return 'chg-up';
+    if (n < 0) return 'chg-down';
+    return 'chg-flat';
+  }
+
+  function pctText(v) {
+    const n = (v === null || v === undefined) ? null : Number(v);
+    if (n === null || Number.isNaN(n)) return '-';
+    return `${n.toFixed(2)}%`;
+  }
+
+  function fmtNum(v) {
+    const n = (v === null || v === undefined) ? null : Number(v);
+    if (n === null || Number.isNaN(n)) return '-';
+    return n.toFixed(2);
+  }
+
+  function fmtMainFund(item) {
+    const netText = item.main_fund_net_text ?? '-';
+    const netYuan = (item.main_fund_net_yuan === null || item.main_fund_net_yuan === undefined) ? null : Number(item.main_fund_net_yuan);
+    const inflow = item.main_fund_in_text ?? '-';
+    const outflow = item.main_fund_out_text ?? '-';
+    const title = `流入：${inflow}；流出：${outflow}`;
+
+    let cls = 'chg-flat';
+    if (netYuan !== null && !Number.isNaN(netYuan)) {
+      if (netYuan > 0) cls = 'chg-up';
+      else if (netYuan < 0) cls = 'chg-down';
+    } else if (String(netText).startsWith('-')) {
+      cls = 'chg-down';
+    } else if (String(netText).startsWith('+')) {
+      cls = 'chg-up';
+    }
+
+    const safeText = String(netText).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const safeTitle = String(title).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\"/g, '&quot;');
+    return `<span class="chg ${cls}" title="${safeTitle}">${safeText}</span>`;
+  }
+
+  function fmtKlineLamp(item) {
+    const ok = item.kline_ok === true;
+    const dayOk = item.kline_day30_ok === true;
+    const minOk = item.kline_min_ok === true;
+    const title = `日K(>=30)：${dayOk ? '是' : '否'}；分钟K(今日)：${minOk ? '是' : '否'}`;
+    const safeTitle = String(title).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\"/g, '&quot;');
+    return `<span class="lamp ${ok ? 'ok' : 'bad'}" title="${safeTitle}"></span>`;
+  }
+
+  async function loadConfig() {
+    try {
+      const res = await fetch('/api/config');
+      const data = await res.json();
+      const sel = document.getElementById('refreshSelect');
+      if (sel) sel.value = data.refresh_interval;
+    } catch (e) { }
+  }
+
+  async function setRefresh() {
+    const sel = document.getElementById('refreshSelect');
+    if (!sel) return;
+    const seconds = Number(sel.value);
+    await fetch('/api/config/refresh', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ seconds })
+    });
+  }
+
+  async function loadList() {
+    try {
+      const [resStocks, resGroups] = await Promise.all([
+        fetch('/api/watchlist'),
+        fetch('/api/groups')
+      ]);
+      allData = await resStocks.json();
+      allGroups = await resGroups.json();
+
+      renderGroups();
+      renderTable();
+    } catch (e) {
+      console.error(e);
+    }
+  }
+
+  function getUniqueGroups() {
+    // Merge server-side managed groups with any implicitly existing groups in watchlist
+    const groups = new Set(allGroups);
+    allData.forEach(item => {
+      groups.add(item.group_name || '默认分组');
+    });
+    return Array.from(groups).sort();
+  }
+
+  function renderGroups() {
+    const groups = getUniqueGroups();
+
+    // Sort logic: '全部' first, 'ETF' last, others alphabetical
+    // Since getUniqueGroups returns sorted unique groups, we just need to reorder
+    const sortedGroups = ['全部'];
+
+    const others = [];
+    let etfGroup = null;
+
+    groups.forEach(g => {
+      if (g === 'ETF') {
+        etfGroup = g;
+      } else if (g !== '全部') { // Exclude '全部' from 'others' as it's already added
+        others.push(g);
+      }
+    });
+
+    // Combine: All + Others + ETF
+    sortedGroups.push(...others);
+    if (etfGroup) sortedGroups.push(etfGroup);
+
+    // Ensure currentGroup is still valid
+    const groupSet = new Set(groups);
+    if (currentGroup !== '全部' && !groupSet.has(currentGroup)) {
+      currentGroup = '全部';
+    }
+
+    const tabsContainer = document.getElementById('groupTabs');
+    tabsContainer.innerHTML = '';
+
+    // Populate DataList for Input
+    const datalist = document.getElementById('groupDataList');
+    datalist.innerHTML = '';
+    groups.forEach(g => {
+      const opt = document.createElement('option');
+      opt.value = g;
+      datalist.appendChild(opt);
+    });
+
+    sortedGroups.forEach(g => {
+      const btn = document.createElement('button');
+      const isActive = g === currentGroup;
+      // Styles: reuse 'act' class but customize for tab look
+      btn.className = `act sm ${isActive ? 'primary' : ''}`;
+      btn.style.borderRadius = '20px';
+      btn.style.padding = '6px 14px';
+      btn.style.fontSize = '13px';
+      if (!isActive) {
+        btn.style.background = 'rgba(15, 23, 42, 0.04)';
+        btn.style.border = '1px solid transparent';
+        btn.style.color = 'var(--muted)';
+      }
+      btn.textContent = g;
+      btn.onclick = () => {
+        currentGroup = g;
+        renderGroups(); // re-render to update active state
+        renderTable();
+      };
+      tabsContainer.appendChild(btn);
+    });
+  }
+
+  function renderTable() {
+    const tbody = document.getElementById('list');
+    tbody.innerHTML = '';
+
+    const displayList = currentGroup === '全部'
+      ? allData
+      : allData.filter(i => (i.group_name || '默认分组') === currentGroup);
+
+    if (displayList.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="12" style="text-align:center;color:#999;padding:20px">暂无数据</td></tr>';
+      return;
+    }
+
+    displayList.forEach(item => {
+      const tr = document.createElement('tr');
+      const rsi = (item.rsi === null || item.rsi === undefined) ? null : Number(item.rsi);
+      const rsiStyle = (rsi !== null && !Number.isNaN(rsi) && rsi < 25) ? 'color:#dc2626;font-weight:700;' : '';
+      const groupName = item.group_name || '默认分组';
+
+      tr.innerHTML = `
+        <td>${item.code}</td>
+        <td>${item.name}</td>
+        <td><span class="pill" style="font-size:11px;color:var(--muted)">${groupName}</span></td>
+        <td class="num">${fmtKlineLamp(item)}</td>
+        <td class="num">${fmtMainFund(item)}</td>
+        <td class="num">${item.price ?? '-'}</td>
+        <td class="num chg ${pctClass(item.change_pct)}">${pctText(item.change_pct)}</td>
+        <td class="num chg ${pctClass(item.change_5d_pct)}">${pctText(item.change_5d_pct)}</td>
+        <td class="num" style="${rsiStyle}">${item.rsi ?? '-'}</td>
+        <td>${item.advice ?? '-'}</td>
+        <td>${item.analysis_decision ?? '-'}</td>
+        <td>
+          <button class="act sm primary" onclick="buyFromWatch('${item.code}', ${item.price ?? 'null'})">买入</button>
+          <button class="act sm ghost" onclick="showReport('${item.code}')">详情</button>
+          <button class="act sm ghost" onclick="openGroupModal('${item.code}', '${groupName}')">分组</button>
+          <button class="act sm danger" onclick="removeWatchlist('${item.code}')">删除</button>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  async function addWatchlist() {
+    const keyEl = document.getElementById('keyword');
+    const groupEl = document.getElementById('groupName');
+    const keyword = (keyEl.value || '').trim();
+    const group_name = (groupEl.value || '').trim();
+
+    if (!keyword && !group_name) {
+      alert("请输入股票代码或分组名称");
+      return;
+    }
+
+    const res = await fetch('/api/watchlist', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ keyword, group_name })
+    });
+
+    if (!res.ok) {
+      alert('添加失败（可能未找到股票或接口异常）');
+      return;
+    }
+
+    const data = await res.json();
+
+    // 如果只是创建分组
+    if (!keyword && group_name) {
+      if (data.created) {
+        alert(`分组"${group_name}"已创建`);
+        currentGroup = group_name;
+      } else {
+        alert(`分组"${group_name}"已存在`);
+      }
+    } else {
+      // 添加股票成功
+      alert(`已添加 ${data.name}(${data.code}) 到分组"${data.group_name}"`);
+    }
+
+    keyEl.value = '';
+    // groupEl.value = ''; 
+    await loadList();
+  }
+
+  async function removeWatchlist(code) {
+    if (!confirm('确定移除该自选股吗？')) return;
+    await fetch(`/api/watchlist/${code}`, { method: 'DELETE' });
+    await loadList();
+  }
+
+  async function buyFromWatch(code, price) {
+    const defaultPrice = (price === null || price === undefined) ? '' : String(price);
+    const inputPrice = prompt('请输入成本价（买入价）', defaultPrice);
+    if (inputPrice === null) return;
+    const qty = prompt('请输入数量（股）', '100');
+    if (qty === null || qty === '') return;
+    const res = await fetch('/api/buy', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code, price: Number(inputPrice), quantity: Number(qty), strategy_type: 'Manual' })
+    });
+    if (!res.ok) {
+      alert('买入失败');
+    } else {
+      alert('已记录买入（可在持仓管理查看）');
+    }
+  }
+
+  function closeModal() {
+    document.getElementById('modal').style.display = 'none';
+  }
+
+  function closeGroupModal() {
+    document.getElementById('groupModal').style.display = 'none';
+    editingStockCode = null;
+  }
+
+  function openGroupModal(code, group) {
+    editingStockCode = code;
+    document.getElementById('groupModalStock').textContent = code;
+    document.getElementById('newGroupInput').value = group || '默认分组';
+
+    const chipContainer = document.getElementById('groupListChips');
+    chipContainer.innerHTML = '';
+    const groups = getUniqueGroups();
+
+    groups.forEach(g => {
+      const chip = document.createElement('span');
+      chip.className = 'pill';
+      chip.style.cursor = 'pointer';
+      chip.textContent = g;
+      if (g === group) {
+        chip.style.background = 'rgba(37, 99, 235, 0.1)';
+        chip.style.color = 'var(--primary)';
+      }
+      chip.onclick = () => {
+        document.getElementById('newGroupInput').value = g;
+      };
+      chipContainer.appendChild(chip);
+    });
+
+    document.getElementById('groupModal').style.display = 'flex';
+  }
+
+  async function saveGroupCtx() {
+    if (!editingStockCode) return;
+    const newGroup = document.getElementById('newGroupInput').value.trim() || '默认分组';
+
+    try {
+      const res = await fetch('/api/watchlist/group', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code: editingStockCode, group_name: newGroup })
+      });
+      if (res.ok) {
+        closeGroupModal();
+        await loadList();
+      } else {
+        alert('保存失败');
+      }
+    } catch (e) {
+      alert('网络错误');
+    }
+  }
+
+  async function showReport(code) {
+    try {
+      const res = await fetch(`/api/analyze/${code}`);
+      if (!res.ok) throw new Error('bad');
+      const data = await res.json();
+      document.getElementById('modalTitle').textContent = `${data.code} ${data.name} - ${data.decision}（${data.score}/100）`;
+
+      const ai = data.ai || {};
+      const generating = !!ai.generating;
+      const queued = !!ai.queued;
+
+      if (!ai.enabled) {
+        document.getElementById('aiMeta').textContent = 'AI未配置';
+        document.getElementById('aiHtml').innerHTML = '';
+        document.getElementById('aiText').textContent = (ai.error ? `AI：${ai.error}` : 'AI未配置，请先在 .env 配置 OPENAI_BASE_URL/OPENAI_API_KEY');
+      } else if (ai && ai.ok && ai.report_html) {
+        document.getElementById('aiMeta').textContent = `AI更新时间：${ai.updated_at ?? '-'}  模型：${ai.model ?? '-'}`;
+        document.getElementById('aiHtml').innerHTML = ai.report_html;
+        document.getElementById('aiText').textContent = '';
+      } else if (generating || queued || (ai.error && String(ai.error).includes('格式升级中'))) {
+        document.getElementById('aiMeta').textContent = generating ? 'AI生成中（并发=1）' : 'AI排队中（并发=1）';
+        document.getElementById('aiHtml').innerHTML = '';
+        document.getElementById('aiText').textContent = 'AI报告正在生成/排队中，请稍后再刷新或重新打开详情。';
+      } else {
+        document.getElementById('aiMeta').textContent = `AI更新时间：${ai.updated_at ?? '-'}  模型：${ai.model ?? '-'}`;
+        document.getElementById('aiHtml').innerHTML = '';
+        document.getElementById('aiText').textContent = (ai.error ? `AI报告异常：${ai.error}` : 'AI报告暂无内容');
+      }
+
+      document.getElementById('aiForceBtn').setAttribute('data-code', code);
+      document.getElementById('modal').style.display = 'flex';
+    } catch (e) {
+      alert('获取AI报告失败');
+    }
+  }
+
+  async function refreshAI() {
+    const code = document.getElementById('aiForceBtn').getAttribute('data-code');
+    if (!code) return;
+    try {
+      const kick = await fetch(`/api/analyze/${code}?force_ai=1`);
+      const kickData = await kick.json();
+      const lastTs = (kickData.ai && kickData.ai.updated_at) ? kickData.ai.updated_at : null;
+      document.getElementById('aiHtml').innerHTML = '';
+      document.getElementById('aiText').textContent = 'AI报告生成中（并发=1，可能需要几十秒）...';
+
+      const deadline = Date.now() + 90000;
+      while (Date.now() < deadline) {
+        await new Promise(r => setTimeout(r, 3000));
+        const res = await fetch(`/api/analyze/${code}`);
+        const data = await res.json();
+        const ai = data.ai || {};
+        document.getElementById('aiMeta').textContent = ai.enabled ? (`AI更新时间：${ai.updated_at ?? '-'}  模型：${ai.model ?? '-'}`) : 'AI未配置';
+        if (ai && ai.ok && ai.report && (!lastTs || ai.updated_at !== lastTs)) {
+          document.getElementById('aiHtml').innerHTML = ai.report_html || '';
+          document.getElementById('aiText').textContent = '';
+          return;
+        }
+        if (ai && !ai.generating && ai.error) {
+          document.getElementById('aiHtml').innerHTML = '';
+          if (String(ai.error).includes('格式升级中') || ai.queued) {
+            document.getElementById('aiText').textContent = 'AI报告正在生成/排队中，请稍后再刷新。';
+          } else {
+            document.getElementById('aiText').textContent = `AI报告异常：${ai.error}`;
+          }
+          return;
+        }
+      }
+      document.getElementById('aiText').textContent = 'AI报告仍在生成/排队中，请稍后再打开详情查看。';
+    } catch (e) {
+      alert('刷新AI报告失败');
+    }
+  }
+
+  async function refreshPageData() {
+    await loadList();
+  }
+
+  loadConfig();
+  loadList();
+  setInterval(loadList, 10000);
+</script>
+{% endblock %}

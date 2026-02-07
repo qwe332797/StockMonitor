@@ -1,0 +1,260 @@
+{% extends "v2/_base.html" %}
+
+{% block title %}异动监控 - StockM{% endblock %}
+
+{% block head %}
+<style>
+    .anomaly-container {
+        padding: 20px;
+    }
+    .status-card {
+        background: var(--bg-card);
+        border-radius: 12px;
+        padding: 20px;
+        margin-bottom: 20px;
+        border: 1px solid var(--border);
+    }
+    .signal-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+    .signal-item {
+        background: var(--bg-card);
+        border-radius: 10px;
+        padding: 15px;
+        border-left: 4px solid var(--accent);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        animation: fadeIn 0.3s ease-out;
+    }
+    .signal-item.price_jump { border-left-color: #ff4d4f; }
+
+    .signal-info h4 { margin: 0 0 5px 0; font-size: 16px; }
+    .signal-info p { margin: 0; opacity: 0.7; font-size: 14px; }
+    .signal-time { font-size: 12px; opacity: 0.5; }
+
+    .config-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 20px;
+    }
+    .config-table th, .config-table td {
+        padding: 12px;
+        text-align: left;
+        border-bottom: 1px solid var(--border);
+    }
+    .threshold-input {
+        background: var(--bg-app);
+        border: 1px solid var(--border);
+        color: var(--text-main);
+        padding: 5px 10px;
+        border-radius: 4px;
+        width: 80px;
+    }
+    .btn-save {
+        background: var(--accent);
+        color: white;
+        border: none;
+        padding: 6px 12px;
+        border-radius: 6px;
+        cursor: pointer;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="anomaly-container">
+    <div class="header-section" style="margin-bottom: 24px;">
+        <h2 style="margin:0; font-size: 24px; font-weight: 600;">⚡ 异动监控看板</h2>
+        <p style="opacity: 0.6; margin: 8px 0 0 0;">实时监控持仓个股的价格急涨急跌异动</p>
+    </div>
+
+    <div class="grid-layout" style="display: grid; grid-template-columns: 1fr 400px; gap: 20px;">
+        <!-- 左侧：异动信号流 -->
+        <div class="status-card">
+            <h3 style="margin-top:0;">即时信号</h3>
+            <div id="signalList" class="signal-list">
+                <div style="text-align:center; padding: 40px; opacity: 0.5;">正在等待信号触发...</div>
+            </div>
+        </div>
+
+        <!-- 右侧：监控配置 -->
+        <div class="status-card">
+            <h3 style="margin-top:0;">阈值配置</h3>
+            <div style="display:flex; gap:10px; align-items:center; margin-bottom:12px;">
+                <select id="candidateSelect" class="threshold-input" style="width:220px;">
+                    <option value="">选择股票…</option>
+                </select>
+                <input type="number" step="0.1" class="threshold-input" id="newPriceThreshold" value="1.5" title="价格阈值(%)">
+                <button class="btn-save" onclick="addConfig()">添加</button>
+            </div>
+            <div id="configList">
+                <div style="text-align:center; padding: 20px; opacity: 0.5;">加载持仓股票...</div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    async function loadSignals() {
+        try {
+            const res = await fetch('/api/anomaly/signals');
+            const json = await res.json();
+            if (json.success) {
+                renderSignals(json.data);
+            }
+        } catch (e) { console.error(e); }
+    }
+
+    function formatSignalTime(raw) {
+        if (!raw) return '--';
+        const iso = raw.endsWith('Z') ? raw : raw + 'Z';
+        try {
+            const dt = new Date(iso);
+            if (Number.isNaN(dt.getTime())) return raw;
+            return dt
+                .toLocaleString('zh-CN', {
+                    timeZone: 'Asia/Shanghai',
+                    month: '2-digit',
+                    day: '2-digit',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    hour12: false,
+                })
+                .replace(/\//g, '-');
+        } catch {
+            return raw;
+        }
+    }
+
+    function renderSignals(signals) {
+        const container = document.getElementById('signalList');
+        if (!signals || signals.length === 0) {
+            container.innerHTML = '<div style="text-align:center; padding: 40px; opacity: 0.5;">今日暂无异动信号</div>';
+            return;
+        }
+        container.innerHTML = signals.map(s => `
+            <div class="signal-item ${s.type.toLowerCase()}">
+                <div class="signal-info">
+                    <h4>${s.name || s.code} 📉 价格异动</h4>
+                    <p>${s.content}</p>
+                </div>
+                <div class="signal-time">${formatSignalTime(s.created_at)}</div>
+            </div>
+        `).join('');
+    }
+
+    async function loadConfigs() {
+        try {
+            const container = document.getElementById('configList');
+            const res = await fetch('/api/anomaly/configs');
+            const json = await res.json();
+            const list = (json && json.success) ? (json.data || []) : [];
+
+            if (!list.length) {
+                container.innerHTML = '<div style="text-align:center; padding: 20px; opacity: 0.5;">暂无监控配置</div>';
+                return;
+            }
+
+            let html = '<table class="config-table"><thead><tr><th>股票</th><th>价格(%)</th><th>操作</th></tr></thead><tbody>';
+            for (const cfg of list) {
+                const code = cfg.code;
+                const name = cfg.name ? `${cfg.name} (${code})` : code;
+                html += `
+                    <tr>
+                        <td>${name}</td>
+                        <td><input type="number" step="0.1" class="threshold-input" id="p_${code}" value="${cfg.price_threshold}"></td>
+                        <td>
+                            <button class="btn-save" onclick="saveConfig('${code}')">保存</button>
+                            <button class="btn-save" style="background:#ef4444;" onclick="deleteConfig('${code}')">删除</button>
+                        </td>
+                    </tr>
+                `;
+            }
+            html += '</tbody></table>';
+            container.innerHTML = html;
+        } catch (e) { console.error(e); }
+    }
+
+    async function loadCandidates() {
+        try {
+            const res = await fetch('/api/anomaly/candidates');
+            const json = await res.json();
+            const list = (json && json.success) ? (json.data || []) : [];
+            const sel = document.getElementById('candidateSelect');
+            sel.innerHTML = '<option value="">选择股票…</option>';
+            list.forEach(it => {
+                const op = document.createElement('option');
+                op.value = it.code;
+                op.textContent = it.name ? `${it.name} (${it.code})` : it.code;
+                sel.appendChild(op);
+            });
+        } catch (e) { console.error(e); }
+    }
+
+    async function addConfig() {
+        const code = document.getElementById('candidateSelect').value;
+        const price = parseFloat(document.getElementById('newPriceThreshold').value || '0');
+        if (!code) { alert('请选择股票'); return; }
+        if (!price || price <= 0) { alert('请输入价格阈值(%)'); return; }
+        try {
+            const res = await fetch('/api/anomaly/config', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ code, price_threshold: price, is_enabled: true })
+            });
+            const data = await res.json();
+            if (data.success) {
+                await loadConfigs();
+            } else {
+                alert(data.message || '添加失败');
+            }
+        } catch (e) { alert('添加失败'); }
+    }
+
+    async function saveConfig(code) {
+        const price = document.getElementById(`p_${code}`).value;
+        try {
+            const res = await fetch('/api/anomaly/config', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    code: code,
+                    price_threshold: parseFloat(price),
+                    is_enabled: true
+                })
+            });
+            const data = await res.json();
+            if (data.success) alert('配置已保存');
+        } catch (e) { alert('保存失败'); }
+    }
+
+    async function deleteConfig(code) {
+        if (!confirm(`确定删除 ${code} 的监控配置？`)) return;
+        try {
+            const res = await fetch(`/api/anomaly/config/${code}`, { method: 'DELETE' });
+            const data = await res.json();
+            if (data.success) {
+                await loadConfigs();
+            } else {
+                alert('删除失败');
+            }
+        } catch (e) { alert('删除失败'); }
+    }
+
+    // 初始化
+    loadSignals();
+    loadCandidates();
+    loadConfigs();
+    setInterval(loadSignals, 10000); // 10秒刷新一次信号
+</script>
+{% endblock %}

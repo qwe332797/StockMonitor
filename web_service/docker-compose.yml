@@ -1,0 +1,13 @@
+version: '3.3'
+services:
+  web:
+    build: .
+    container_name: stock-web
+    ports:
+      - "81:8000"
+    restart: always
+    environment:
+      - USE_MYSQL=false
+    volumes:
+      - ./logs:/app/logs
+      - ./database/stock_data.db:/app/database/stock_data.db
