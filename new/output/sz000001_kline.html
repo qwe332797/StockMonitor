@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>sz000001 日K图</title>
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+  <style>
+    html, body {
+      margin: 0;
+      height: 100%;
+      background: #f4f6fb;
+      font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+    }
+    #chart {
+      width: 100%;
+      height: 100%;
+      min-height: 700px;
+    }
+  </style>
+</head>
+<body>
+  <div id="chart"></div>
+  <script>
+    const dates = ["2026-01-26", "2026-01-27", "2026-01-28", "2026-01-29", "2026-01-30", "2026-02-02", "2026-02-03", "2026-02-04", "2026-02-05", "2026-02-06"];
+    const klineData = [[10.98, 10.96, 10.92, 11.06], [10.96, 10.94, 10.93, 11.03], [10.94, 10.84, 10.82, 10.99], [10.84, 10.96, 10.66, 10.98], [10.94, 10.83, 10.83, 11.03], [10.82, 10.86, 10.8, 11.03], [10.89, 10.84, 10.77, 10.9], [10.85, 10.97, 10.84, 10.98], [10.98, 11.09, 10.96, 11.11], [11.08, 11.05, 10.99, 11.14]];
+    const ma5 = [null, null, null, null, 10.905999999999999, 10.885999999999997, 10.865999999999996, 10.891999999999996, 10.917999999999996, 10.961999999999998];
+    const ma10 = [null, null, null, null, null, null, null, null, null, 10.934];
+    const ma20 = [null, null, null, null, null, null, null, null, null, null];
+    const volumeData = [{"value": 110624665.0, "itemStyle": {"color": "#14b143"}}, {"value": 89409121.0, "itemStyle": {"color": "#14b143"}}, {"value": 143876603.0, "itemStyle": {"color": "#14b143"}}, {"value": 185299383.0, "itemStyle": {"color": "#ef232a"}}, {"value": 109175497.0, "itemStyle": {"color": "#14b143"}}, {"value": 122317302.0, "itemStyle": {"color": "#ef232a"}}, {"value": 80662816.0, "itemStyle": {"color": "#14b143"}}, {"value": 69541547.0, "itemStyle": {"color": "#ef232a"}}, {"value": 117759109.0, "itemStyle": {"color": "#ef232a"}}, {"value": 72770959.0, "itemStyle": {"color": "#14b143"}}];
+    const difData = [0.0, -0.001595441595441116, -0.010804457756023567, -0.008323721611112944, -0.016655638060415257, -0.020600522594079962, -0.02505192190001182, -0.017883623100953372, -0.0024909830378625486, 0.006406281775532818];
+    const deaData = [0.0, -0.0003190883190882232, -0.0024161622064752916, -0.0035976740874028223, -0.00620926688200531, -0.00908751802442024, -0.012280398799538557, -0.01340104365982152, -0.011219031535429726, -0.007693968873237218];
+    const macdData = [{"value": 0.0, "itemStyle": {"color": "#ef232a"}}, {"value": -0.0025527065527057857, "itemStyle": {"color": "#14b143"}}, {"value": -0.01677659109909655, "itemStyle": {"color": "#14b143"}}, {"value": -0.009452095047420244, "itemStyle": {"color": "#14b143"}}, {"value": -0.020892742356819892, "itemStyle": {"color": "#14b143"}}, {"value": -0.023026009139319445, "itemStyle": {"color": "#14b143"}}, {"value": -0.025543046200946527, "itemStyle": {"color": "#14b143"}}, {"value": -0.008965158882263704, "itemStyle": {"color": "#14b143"}}, {"value": 0.017456096995134354, "itemStyle": {"color": "#ef232a"}}, {"value": 0.028200501297540072, "itemStyle": {"color": "#ef232a"}}];
+    const markPoints = [];
+
+    const chart = echarts.init(document.getElementById("chart"));
+
+    const option = {
+      animation: false,
+      title: {
+        text: "sz000001 日K图",
+        left: 20,
+        top: 10,
+        textStyle: {
+          fontSize: 16,
+          fontWeight: "bold"
+        }
+      },
+      legend: {
+        top: 40,
+        data: ["日K", "MA5", "MA10", "MA20", "成交量", "MACD", "DIF", "DEA"]
+      },
+      tooltip: {
+        trigger: "axis",
+        axisPointer: {
+          type: "cross"
+        }
+      },
+      axisPointer: {
+        link: [
+          {
+            xAxisIndex: [0, 1, 2]
+          }
+        ]
+      },
+      grid: [
+        { left: "8%", right: "4%", top: 75, height: "44%" },
+        { left: "8%", right: "4%", top: "58%", height: "12%" },
+        { left: "8%", right: "4%", top: "74%", height: "16%" }
+      ],
+      xAxis: [
+        {
+          type: "category",
+          data: dates,
+          boundaryGap: false,
+          axisLine: { onZero: false },
+          min: "dataMin",
+          max: "dataMax"
+        },
+        {
+          type: "category",
+          gridIndex: 1,
+          data: dates,
+          boundaryGap: false,
+          axisLabel: { show: false },
+          axisTick: { show: false },
+          splitLine: { show: false },
+          min: "dataMin",
+          max: "dataMax"
+        },
+        {
+          type: "category",
+          gridIndex: 2,
+          data: dates,
+          boundaryGap: false,
+          axisLabel: { show: true },
+          axisTick: { show: false },
+          splitLine: { show: false },
+          min: "dataMin",
+          max: "dataMax"
+        }
+      ],
+      yAxis: [
+        {
+          scale: true,
+          splitArea: { show: false }
+        },
+        {
+          gridIndex: 1,
+          scale: true,
+          splitNumber: 2
+        },
+        {
+          gridIndex: 2,
+          scale: true,
+          splitNumber: 4
+        }
+      ],
+      dataZoom: [
+        {
+          type: "inside",
+          xAxisIndex: [0, 1, 2],
+          start: 70,
+          end: 100
+        },
+        {
+          show: true,
+          type: "slider",
+          xAxisIndex: [0, 1, 2],
+          top: "93%",
+          start: 70,
+          end: 100
+        }
+      ],
+      series: [
+        {
+          name: "日K",
+          type: "candlestick",
+          data: klineData,
+          itemStyle: {
+            color: "#ef232a",
+            color0: "#14b143",
+            borderColor: "#ef232a",
+            borderColor0: "#14b143"
+          },
+          markPoint: markPoints.length
+            ? {
+                symbol: "pin",
+                symbolSize: 45,
+                data: markPoints
+              }
+            : undefined
+        },
+        {
+          name: "MA5",
+          type: "line",
+          data: ma5,
+          smooth: true,
+          showSymbol: false,
+          lineStyle: { width: 1, color: "#f5a623" }
+        },
+        {
+          name: "MA10",
+          type: "line",
+          data: ma10,
+          smooth: true,
+          showSymbol: false,
+          lineStyle: { width: 1, color: "#4a90e2" }
+        },
+        {
+          name: "MA20",
+          type: "line",
+          data: ma20,
+          smooth: true,
+          showSymbol: false,
+          lineStyle: { width: 1, color: "#7b61ff" }
+        },
+        {
+          name: "成交量",
+          type: "bar",
+          xAxisIndex: 1,
+          yAxisIndex: 1,
+          data: volumeData
+        },
+        {
+          name: "MACD",
+          type: "bar",
+          xAxisIndex: 2,
+          yAxisIndex: 2,
+          data: macdData
+        },
+        {
+          name: "DIF",
+          type: "line",
+          xAxisIndex: 2,
+          yAxisIndex: 2,
+          data: difData,
+          smooth: true,
+          showSymbol: false,
+          lineStyle: { width: 1, color: "#e67e22" }
+        },
+        {
+          name: "DEA",
+          type: "line",
+          xAxisIndex: 2,
+          yAxisIndex: 2,
+          data: deaData,
+          smooth: true,
+          showSymbol: false,
+          lineStyle: { width: 1, color: "#16a085" }
+        }
+      ]
+    };
+
+    chart.setOption(option);
+    window.addEventListener("resize", () => chart.resize());
+  </script>
+</body>
+</html>

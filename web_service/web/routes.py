@@ -2,7 +2,7 @@
 from datetime import datetime, timedelta
 from decimal import Decimal
 import logging
-from typing import Optional, Any
+from typing import Optional, Any, List
 try:
     from zoneinfo import ZoneInfo
 except ImportError:
@@ -65,6 +65,79 @@ def _code6(code: str) -> str:
     if s.isdigit() and len(s) == 6:
         return s
     return s[-6:]
+
+
+def _ma(values: List[float], period: int) -> Optional[float]:
+    if len(values) < period:
+        return None
+    return sum(values[-period:]) / period
+
+
+def _ema_series(values: List[float], period: int) -> List[float]:
+    if not values:
+        return []
+    alpha = 2.0 / (period + 1.0)
+    result: List[float] = [float(values[0])]
+    for idx in range(1, len(values)):
+        prev = result[-1]
+        cur = float(values[idx])
+        result.append(alpha * cur + (1.0 - alpha) * prev)
+    return result
+
+
+def _macd_dif_dea(values: List[float]) -> tuple[List[float], List[float]]:
+    if not values:
+        return [], []
+    ema12 = _ema_series(values, 12)
+    ema26 = _ema_series(values, 26)
+    dif = [ema12[i] - ema26[i] for i in range(min(len(ema12), len(ema26)))]
+    dea = _ema_series(dif, 9)
+    return dif, dea
+
+
+def _is_strategy3_entry(closes: List[float]) -> tuple[bool, Optional[float], Optional[float], Optional[float]]:
+    if len(closes) < 35:
+        return False, None, None, None
+    ma5_now = _ma(closes, 5)
+    if ma5_now is None:
+        return False, None, None, None
+    dif, dea = _macd_dif_dea(closes)
+    if len(dif) < 2 or len(dea) < 2:
+        return False, ma5_now, None, None
+    dif_prev = dif[-2]
+    dea_prev = dea[-2]
+    dif_now = dif[-1]
+    dea_now = dea[-1]
+    close_now = closes[-1]
+    golden_cross = dif_now > dea_now and dif_prev <= dea_prev
+    above_ma5 = close_now > ma5_now
+    return golden_cross and above_ma5, ma5_now, dif_now, dea_now
+
+
+def _avg_amplitude_pct(day_rows: List[dict], lookback: int = 10) -> Optional[float]:
+    values: List[float] = []
+    rows = day_rows[-lookback:] if len(day_rows) >= lookback else day_rows
+    for row in rows:
+        try:
+            high = float(row.get("high"))
+            low = float(row.get("low"))
+            close = float(row.get("close"))
+            if close <= 0:
+                continue
+            values.append((high - low) / close * 100.0)
+        except Exception:
+            continue
+    if not values:
+        return None
+    return round(sum(values) / len(values), 2)
+
+
+def _in_code3_buy_window(now: datetime) -> bool:
+    # Code 3.0：14:50 - 14:57 尾盘买入（仅交易日）
+    if now.weekday() >= 5:
+        return False
+    hm = now.hour * 100 + now.minute
+    return 1450 <= hm <= 1457
 
 
 def _kline_ready_flags(db, collector, code: str, today_str: str):
@@ -714,6 +787,114 @@ async def api_signals(request: Request):
     except Exception as e:
         logger.error(f"获取网格策略信息失败: {e}")
         return JSONResponse({"ok": False, "strategies": []})
+
+
+@router.get("/api/signals/golden-cross-scan")
+async def api_scan_golden_cross(request: Request):
+    """
+    扫描“策略3入场信号”：
+    - 范围仅限自选（股票/ETF）
+    - 条件：当日（当前）MACD 金叉且收盘/现价在 MA5 上方
+    """
+    db = request.app.state.db
+    collector = request.app.state.collector
+    now = datetime.now(TZ)
+    today_str = now.strftime("%Y-%m-%d")
+
+    # 先拉一次实时行情，确保“立即扫描”尽量使用当前价
+    try:
+        collector.refresh_quotes_and_kline()
+    except Exception as exc:
+        logger.warning("金叉扫描前刷新行情失败: %s", exc)
+
+    watchlist = db.list_watchlist()
+    if not watchlist:
+        return JSONResponse({"ok": True, "scanned": 0, "count": 0, "items": [], "scan_time": now.strftime("%Y-%m-%d %H:%M:%S")})
+
+    codes = [item.get("code") for item in watchlist if item.get("code")]
+    quotes = {q["code"]: dict_from_row(q) for q in db.get_quote_cache(codes)}
+
+    hits = []
+    in_buy_window = _in_code3_buy_window(now)
+    scanned = 0
+    for item in watchlist:
+        code = item.get("code")
+        if not code:
+            continue
+        scanned += 1
+        name = item.get("name") or code
+        rows = db.get_kline_day(code, limit=180)
+        closes: List[float] = []
+        dates: List[str] = []
+        for row in rows:
+            try:
+                dates.append(str(row.get("date") or ""))
+                closes.append(float(row.get("close")))
+            except Exception:
+                continue
+        if len(closes) < 35:
+            continue
+
+        quote = quotes.get(code, {})
+        quote_price = quote.get("price")
+        if quote_price is not None:
+            try:
+                current_price = float(quote_price)
+                if dates and dates[-1] == today_str:
+                    closes[-1] = current_price
+                else:
+                    closes.append(current_price)
+                    dates.append(today_str)
+            except Exception:
+                pass
+
+        ok, ma5_now, dif_now, dea_now = _is_strategy3_entry(closes)
+        if not ok:
+            continue
+        avg_amp = _avg_amplitude_pct(rows, lookback=10)
+        stop_loss_pct = 5 if (avg_amp is not None and avg_amp > 3.5) else 4
+        entry_price = float(closes[-1])
+        tp35_price = round(entry_price * 1.035, 3)
+        tp5_price = round(entry_price * 1.05, 3)
+        stop_price = round(entry_price * (1.0 - stop_loss_pct / 100.0), 3)
+        hits.append(
+            {
+                "code": code,
+                "name": name,
+                "group_name": item.get("group_name") or "",
+                "price": round(entry_price, 3),
+                "ma5": round(ma5_now, 3) if ma5_now is not None else None,
+                "dif": round(dif_now, 5) if dif_now is not None else None,
+                "dea": round(dea_now, 5) if dea_now is not None else None,
+                "signal_date": dates[-1] if dates else today_str,
+                "signal": "金叉且站上MA5",
+                "avg_amplitude_pct": avg_amp,
+                "dynamic_stop_loss_pct": stop_loss_pct,
+                "tp35_price": tp35_price,
+                "tp5_price": tp5_price,
+                "stop_price": stop_price,
+                "in_buy_window": in_buy_window,
+                "buy_window": "14:50-14:57",
+                "exit_plan": [
+                    "T+1起：盘中触及+3.5%先卖50%",
+                    "T+1起：盘中触及+5%强制清仓",
+                    f"动态止损：盘中触及-{stop_loss_pct}%强平",
+                    "T+5收盘：若仍持仓强制清仓",
+                ],
+            }
+        )
+
+    return JSONResponse(
+        {
+            "ok": True,
+            "scanned": scanned,
+            "count": len(hits),
+            "items": hits,
+            "scan_time": now.strftime("%Y-%m-%d %H:%M:%S"),
+            "in_buy_window": in_buy_window,
+            "buy_window": "14:50-14:57",
+        }
+    )
 
 
 @router.post("/api/buy")
